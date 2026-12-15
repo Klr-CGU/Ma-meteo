@@ -1,6 +1,6 @@
 {
   "name": "Météo Intérieure",
-  "short_name": "Météo Intérieure",
+  "short_name": "Ma météo",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
