@@ -7,6 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
+  
   <style>
     :root {
       --theme: #7da88b; --theme-clair: #eef5f0; --theme-fond: #f7fbf8;
@@ -92,6 +93,10 @@
     }
     body.dark .btn-sec { background: rgba(255,255,255,0.08); }
 
+    body.dark #boite-douceur-resultat { background: rgba(255, 255, 255, 0.08) !important; color: var(--texte); border: 1px solid var(--bordure); }
+    body.dark .resp-cercle { background: rgba(255, 255, 255, 0.06); }
+
+
     /* Cohérence cardiaque */
     .resp-zone { display: flex; flex-direction: column; align-items: center; padding: 14px 0; }
     .resp-cercle {
@@ -111,9 +116,23 @@
       border-radius: 8px; font-size: 0.82rem; cursor: pointer; border: 1px solid transparent;
     }
     .cal-case.selected { border: 2px dashed var(--texte); font-weight: bold; }
+	    .cal-case.aujourdhui { box-shadow: inset 0 0 0 2px var(--theme); font-weight: bold; }
+
     .cal-case.has-data { background: var(--theme-clair); }
     body.dark .cal-case.has-data { background: rgba(255,255,255,0.08); }
     .hist-item { font-size: 0.84rem; padding: 8px 0; border-bottom: 1px solid var(--bordure); }
+    .note-list { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 10px; }
+    .note-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      background: var(--theme-clair); padding: 6px 10px; border-radius: 8px; font-size: 0.84rem; line-height: 1.35;
+    }
+    body.dark .note-item { background: rgba(255, 255, 255, 0.07); }
+    .note-item span { flex: 1; word-break: break-word; }
+    .note-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-icon-btn {
+      background: transparent; border: none; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; border-radius: 4px; opacity: 0.8;
+    }
+    .mini-icon-btn:hover { opacity: 1; background: rgba(0,0,0,0.08); }
 
     /* Modales */
     .modal-overlay {
@@ -135,6 +154,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="top-bar">
     <h1 id="titre-app" onclick="ouvrirModalTitre()" title="Personnaliser le titre">🌿 Météo Intérieure ✏️</h1>
@@ -161,6 +181,18 @@
       <button class="nav-tab actif" id="tab-journal" onclick="changerOnglet('journal')">🌤️ Aujourd'hui</button>
       <button class="nav-tab" id="tab-calme" onclick="changerOnglet('calme')">🫁 Espace Calme</button>
       <button class="nav-tab" id="tab-bilan" onclick="changerOnglet('bilan')">📅 Historique</button>
+    </div>
+
+    <!-- CALENDRIER PRINCIPAL (AVEC ÉMOJI MÉTÉO) -->
+    <div class="carte" id="carte-calendrier-principal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-icon" onclick="changerMoisCal(-1)">◀</button>
+        <strong id="mois-cal-titre" style="color:var(--theme);"></strong>
+        <button type="button" class="btn-icon" onclick="allerAujourdhuiCal()">Aujourd'hui</button>
+        <button type="button" class="btn-icon" onclick="changerMoisCal(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="cal-main-noms"></div>
+      <div class="cal-grid" id="cal-main-grille"></div>
     </div>
 
       <!-- ONGLET 1 : JOURNAL DU JOUR -->
@@ -192,14 +224,27 @@
           <button type="button" onclick="ajouterAppuiPerso()">+</button>
         </div>
 
-        <label style="font-size:0.83rem; font-weight:bold; display:block; margin:10px 0 4px;">✨ Ce qui m'a fait du bien aujourd'hui :</label>
-        <textarea id="note-bien" rows="2" placeholder="Un moment calme, un sourire, une musique..." onchange="sauverJournal()"></textarea>
+               <label style="font-size:0.83rem; font-weight:bold; display:block; margin:10px 0 4px;">✨ Ce qui m'a fait du bien aujourd'hui :</label>
+        <div class="add-tag-row" style="margin-bottom:4px;">
+          <input type="text" id="input-bien" placeholder="Écrire et appuyer sur Entrée..." onkeydown="if(event.key==='Enter'){event.preventDefault(); ajouterNote('bien');}">
+          <button type="button" onclick="ajouterNote('bien')">+</button>
+        </div>
+        <div class="note-list" id="liste-bien"></div>
 
         <label style="font-size:0.83rem; font-weight:bold; display:block; margin:10px 0 4px;">🌧️ Ce qui m'a pesé (pour le déposer ici) :</label>
-        <textarea id="note-pese" rows="2" placeholder="Une contrariété, de la fatigue, un trop-plein..." onchange="sauverJournal()"></textarea>
+        <div class="add-tag-row" style="margin-bottom:4px;">
+          <input type="text" id="input-pese" placeholder="Écrire et appuyer sur Entrée..." onkeydown="if(event.key==='Enter'){event.preventDefault(); ajouterNote('pese');}">
+          <button type="button" onclick="ajouterNote('pese')">+</button>
+        </div>
+        <div class="note-list" id="liste-pese"></div>
 
         <label style="font-size:0.83rem; font-weight:bold; display:block; margin:10px 0 4px;">📝 Note libre / Pensée du jour :</label>
-        <textarea id="note-libre" rows="2" placeholder="Écrire librement sans filtre..." onchange="sauverJournal()"></textarea>
+        <div class="add-tag-row" style="margin-bottom:4px;">
+          <input type="text" id="input-libre" placeholder="Écrire et appuyer sur Entrée..." onkeydown="if(event.key==='Enter'){event.preventDefault(); ajouterNote('libre');}">
+          <button type="button" onclick="ajouterNote('libre')">+</button>
+        </div>
+        <div class="note-list" id="liste-libre"></div>
+
       </div>
     </div>
 
@@ -235,23 +280,17 @@
       </div>
     </div>
 
-    <!-- ONGLET 3 : HISTORIQUE -->
+       <!-- ONGLET 3 : HISTORIQUE -->
     <div id="pane-bilan" style="display:none;">
       <div class="carte">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <button type="button" class="btn-icon" onclick="changerMoisBilan(-1)">◀</button>
-          <strong id="mois-bilan-titre"></strong>
-          <button type="button" class="btn-icon" onclick="changerMoisBilan(1)">▶</button>
-        </div>
-        <div class="cal-grid" id="cal-bilan-noms"></div>
-        <div class="cal-grid" id="cal-bilan-grille"></div>
-      </div>
-
-      <div class="carte">
-        <h2>📖 Dernières entrées du journal</h2>
+        <h2>📖 Entrées du journal</h2>
+        <p style="font-size:0.8rem; color:var(--texte-sec); margin:0 0 10px 0;">
+          Appuyez sur une entrée ou sur un jour du calendrier pour le relire ou le modifier.
+        </p>
         <div id="liste-historique-journal" style="color:var(--texte-sec); font-size:0.85rem;">Aucune entrée enregistrée.</div>
       </div>
     </div>
+
   </div>
 
   <!-- PAGE : SAUVEGARDER & EXPORTER -->
@@ -436,7 +475,7 @@
         document.getElementById('pane-' + id).style.display = id === onglet ? 'block' : 'none';
         document.getElementById('tab-' + id).classList.toggle('actif', id === onglet);
       });
-      if (onglet === 'bilan') dessinerBilan();
+      if (onglet === 'bilan') dessinerHistorique();
     }
 
     function changerDate(nouvelleDate) {
@@ -476,13 +515,43 @@
       inp.value = "";
     }
 
-    function sauverJournal() {
-      const j = getJourData(dateSelectionnee);
-      j.bien = document.getElementById('note-bien').value;
-      j.pese = document.getElementById('note-pese').value;
-      j.libre = document.getElementById('note-libre').value;
+        function getNotesListe(d, type) {
+      if (Array.isArray(d[type])) return d[type];
+      if (typeof d[type] === 'string' && d[type].trim() !== '') {
+        d[type] = [d[type].trim()];
+        return d[type];
+      }
+      d[type] = [];
+      return d[type];
+    }
+
+    function ajouterNote(type) {
+      const inp = document.getElementById('input-' + type);
+      const val = inp.value.trim();
+      if (!val) return;
+      const d = getJourData(dateSelectionnee);
+      getNotesListe(d, type).push(val);
+      inp.value = "";
       sauverDB();
     }
+
+    function modifierNote(type, idx) {
+      const d = getJourData(dateSelectionnee);
+      const liste = getNotesListe(d, type);
+      const nouveau = prompt("Modifier cette note :", liste[idx]);
+      if (nouveau === null) return;
+      const propre = nouveau.trim();
+      if (propre) liste[idx] = propre;
+      else liste.splice(idx, 1);
+      sauverDB();
+    }
+
+    function supprimerNote(type, idx) {
+      const d = getJourData(dateSelectionnee);
+      getNotesListe(d, type).splice(idx, 1);
+      sauverDB();
+    }
+
 
     // =========================================================
     // COHÉRENCE CARDIAQUE (5 SEC INSPIRER / 5 SEC EXPIRER)
@@ -551,23 +620,38 @@
       rafraichirTout();
     }
 
+       // =========================================================
+    // CALENDRIER PRINCIPAL & HISTORIQUE DU JOURNAL
     // =========================================================
-    // CALENDRIER & HISTORIQUE DU JOURNAL
-    // =========================================================
-    function changerMoisBilan(delta) {
+    function changerMoisCal(delta) {
       dateBilan.setMonth(dateBilan.getMonth() + delta);
-      dessinerBilan();
+      dessinerCalendrierPrincipal();
     }
 
-    function dessinerBilan() {
+    function allerAujourdhuiCal() {
+      dateBilan = new Date();
+      dateSelectionnee = formatDateISO(new Date());
+      rafraichirTout();
+    }
+
+    function selectionnerJourCal(iso) {
+      dateSelectionnee = iso;
+      if (document.getElementById('pane-calme').style.display !== 'none') {
+        changerOnglet('journal');
+      }
+      rafraichirTout();
+    }
+
+    function dessinerCalendrierPrincipal() {
       const annee = dateBilan.getFullYear(), mois = dateBilan.getMonth();
       const nomsMois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-      document.getElementById('mois-bilan-titre').innerText = `${nomsMois[mois]} ${annee}`;
-      document.getElementById('cal-bilan-noms').innerHTML = JOURS_SEM.map(j => `<div class="cal-jour-nom">${j}</div>`).join('');
+      document.getElementById('mois-cal-titre').innerText = `${nomsMois[mois]} ${annee}`;
+      document.getElementById('cal-main-noms').innerHTML = JOURS_SEM.map(j => `<div class="cal-jour-nom">${j}</div>`).join('');
 
       const premierJour = new Date(annee, mois, 1).getDay();
       const decalage = premierJour === 0 ? 6 : premierJour - 1;
       const nbJours = new Date(annee, mois + 1, 0).getDate();
+      const aujourdhuiISO = formatDateISO(new Date());
       let html = "<div></div>".repeat(decalage);
 
       for (let j = 1; j <= nbJours; j++) {
@@ -576,17 +660,21 @@
         const mObj = data && data.meteo ? METEOS.find(m => m.id === data.meteo) : null;
         const hasInfo = data && (mObj || (data.appuis && data.appuis.length) || data.bien || data.pese || data.libre);
         const sel = iso === dateSelectionnee ? 'selected' : '';
-        html += `<div class="cal-case ${hasInfo ? 'has-data' : ''} ${sel}" onclick="selectionnerDateBilan('${iso}')">
+        const auj = iso === aujourdhuiISO ? 'aujourdhui' : '';
+        const moodIcon = mObj ? `<span style="font-size:0.78rem; line-height:1; margin-top:1px;">${mObj.emoji}</span>` : (hasInfo ? '<span style="font-size:0.55rem; line-height:1;">•</span>' : '');
+        html += `<div class="cal-case ${hasInfo ? 'has-data' : ''} ${sel} ${auj}" onclick="selectionnerJourCal('${iso}')">
           <span>${j}</span>
-          <span style="font-size:0.85rem;">${mObj ? mObj.emoji : ''}</span>
+          ${moodIcon}
         </div>`;
       }
-      document.getElementById('cal-bilan-grille').innerHTML = html;
+      document.getElementById('cal-main-grille').innerHTML = html;
+    }
 
+    function dessinerHistorique() {
       const datesTriees = Object.keys(db).filter(k => {
         const d = db[k];
         return d.meteo || (d.appuis && d.appuis.length) || d.bien || d.pese || d.libre;
-      }).sort().reverse().slice(0, 15);
+      }).sort().reverse().slice(0, 20);
 
       const histEl = document.getElementById('liste-historique-journal');
       if (!datesTriees.length) {
@@ -598,7 +686,7 @@
         const d = db[iso];
         const mObj = METEOS.find(m => m.id === d.meteo);
         const dateFr = new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-        return `<div class="hist-item" onclick="selectionnerDateBilan('${iso}')" style="cursor:pointer;">
+        return `<div class="hist-item" onclick="selectionnerJourCal('${iso}'); changerOnglet('journal');" style="cursor:pointer;">
           <div style="display:flex; justify-content:space-between; font-weight:bold;">
             <span>${dateFr} ${mObj ? '• ' + mObj.emoji + ' ' + mObj.label : ''}</span>
             <span style="font-size:0.78rem; color:var(--texte-sec);">🔋${d.energie}/5 • 🧠${d.stress}/5</span>
@@ -610,17 +698,16 @@
       }).join('');
     }
 
-    function selectionnerDateBilan(iso) {
-      dateSelectionnee = iso;
-      changerOnglet('journal');
-      rafraichirTout();
-    }
+   
+   
+   
 
     // =========================================================
     // RAFRAÎCHISSEMENT GLOBAL & LECTURE VOCALE
     // =========================================================
     function rafraichirTout() {
       document.getElementById('date-select').value = dateSelectionnee;
+	   dessinerCalendrierPrincipal();
       const d = getJourData(dateSelectionnee);
 
       document.getElementById('mood-grid').innerHTML = METEOS.map(m =>
@@ -636,9 +723,19 @@
         `<span class="tag ${(d.appuis || []).includes(a) ? 'actif' : ''}" onclick="toggleAppui('${a.replace(/'/g, "\\'")}')">${a}</span>`
       ).join('');
 
-      document.getElementById('note-bien').value = d.bien || "";
-      document.getElementById('note-pese').value = d.pese || "";
-      document.getElementById('note-libre').value = d.libre || "";
+            ['bien', 'pese', 'libre'].forEach(type => {
+        const liste = getNotesListe(d, type);
+        document.getElementById('liste-' + type).innerHTML = liste.map((txt, idx) => `
+          <div class="note-item">
+            <span>${txt.replace(/</g, '&lt;')}</span>
+            <div class="note-actions">
+              <button type="button" class="mini-icon-btn" onclick="modifierNote('${type}', ${idx})" title="Modifier">✏️</button>
+              <button type="button" class="mini-icon-btn" onclick="supprimerNote('${type}', ${idx})" title="Supprimer">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+
 
       document.getElementById('liste-douceurs').innerHTML = customDouceurs.map(x =>
         `<span class="tag" onclick="document.getElementById('boite-douceur-resultat').innerText='💛 ' + this.innerText">💛 ${x}</span>`
