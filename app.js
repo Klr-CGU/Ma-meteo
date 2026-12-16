@@ -20,7 +20,12 @@
     ];
 
     const DEFAULT_APPUIS = ["😴 Sommeil réparateur", "🌳 Sortie nature", "💧 Bonne hydratation", "📵 Écrans coupés tôt", "🎨 Moment créatif", "💬 Échange bienveillant", "🚶 Marche", "🍵 Pause calme"];
-    const DEFAULT_DOUCEURS = ["Boire une boisson chaude lentement", "Écouter ma chanson réconfortante préférée", "M'enrouler dans un plaid 10 minutes", "Écrire 3 choses simples qui vont bien", "Ouvrir la fenêtre et respirer l'air frais", "Prendre une douche chaude apaisante", "Couper les notifications pendant 1 heure"];
+    const DEFAULT_EMOTIONS = [
+      "🌿 Sérénité", "🙏 Gratitude", "🌟 Fierté", "😮‍💨 Soulagement", "💡 Inspiration", "💛 Tendresse",
+      "🌫️ Nostalgie", "😤 Agacement", "🪫 Découragement", "🤯 Trop-plein", "😰 Inquiétude", "😶‍🌫️ Brouillard"
+    ];
+    let customEmotions = JSON.parse(localStorage.getItem('meteo_int_emotions')) || DEFAULT_EMOTIONS;
+	const DEFAULT_DOUCEURS = ["Boire une boisson chaude lentement", "Écouter ma chanson réconfortante préférée", "M'enrouler dans un plaid 10 minutes", "Écrire 3 choses simples qui vont bien", "Ouvrir la fenêtre et respirer l'air frais", "Prendre une douche chaude apaisante", "Couper les notifications pendant 1 heure"];
     const ICONES_TITRE = ["🌿", "🌤️", "🪷", "🌊", "☀️", "🦋", "🌙", "🍵", "✨", "🕊️", "🌱", "💛"];
     const JOURS_SEM = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
@@ -41,9 +46,11 @@
     }
 
     function getJourData(iso) {
-      if (!db[iso]) db[iso] = { meteo: "", energie: 3, stress: 2, appuis: [], bien: "", pese: "", libre: "" };
+      if (!db[iso]) db[iso] = { meteo: "", emotions: [], energie: 3, stress: 2, appuis: [], bien: [], pese: [], libre: [] };
+      if (!Array.isArray(db[iso].emotions)) db[iso].emotions = [];
       return db[iso];
     }
+
 
     function sauverDB() {
       localStorage.setItem('meteo_int_db', JSON.stringify(db));
@@ -130,7 +137,27 @@
       inp.value = "";
     }
 
-        function getNotesListe(d, type) {
+    function toggleEmotion(val) {
+      const liste = getJourData(dateSelectionnee).emotions;
+      const idx = liste.indexOf(val);
+      idx > -1 ? liste.splice(idx, 1) : liste.push(val);
+      sauverDB();
+    }
+
+    function ajouterEmotionPerso() {
+      const inp = document.getElementById('input-emotion');
+      const val = inp.value.trim();
+      if (!val) return;
+      const label = "🎭 " + val;
+      if (!customEmotions.includes(label)) {
+        customEmotions.push(label);
+        localStorage.setItem('meteo_int_emotions', JSON.stringify(customEmotions));
+      }
+      toggleEmotion(label);
+      inp.value = "";
+    }
+
+    function getNotesListe(d, type) {
       if (Array.isArray(d[type])) return d[type];
       if (typeof d[type] === 'string' && d[type].trim() !== '') {
         d[type] = [d[type].trim()];
@@ -285,7 +312,7 @@
       document.getElementById('cal-main-grille').innerHTML = html;
     }
 
-        function dessinerHistorique() {
+    function dessinerHistorique() {
       const toutesDates = Object.keys(db).filter(k => {
         const d = db[k];
         return d.meteo || (d.appuis && d.appuis.length) || getNotesListe(d, 'bien').length || getNotesListe(d, 'pese').length || getNotesListe(d, 'libre').length;
@@ -352,7 +379,8 @@
             <span>${dateFr} ${mObj ? '• ' + mObj.emoji + ' ' + mObj.label : ''}</span>
             <span style="font-size:0.78rem; color:var(--texte-sec);">🔋${d.energie}/5 • 🧠${d.stress}/5</span>
           </div>
-          ${bienTxt ? `<div style="margin-top:3px;">✨ ${bienTxt}</div>` : ''}
+          ${(d.emotions && d.emotions.length) ? `<div style="margin-top:3px; font-size:0.8rem; color:var(--theme);">${d.emotions.join(' • ')}</div>` : ''}
+		  ${bienTxt ? `<div style="margin-top:3px;">✨ ${bienTxt}</div>` : ''}
           ${peseTxt ? `<div style="margin-top:2px; color:var(--texte-sec);">🌧️ ${peseTxt}</div>` : ''}
           ${libreTxt ? `<div style="margin-top:2px; font-style:italic;">📝 ${libreTxt}</div>` : ''}
         </div>`;
@@ -367,6 +395,7 @@
     // =========================================================
     // RAFRAÎCHISSEMENT GLOBAL & LECTURE VOCALE
     // =========================================================
+	
     function rafraichirTout() {
       document.getElementById('date-select').value = dateSelectionnee;
 	   dessinerCalendrierPrincipal();
@@ -380,6 +409,9 @@
       document.getElementById('val-energie').innerText = (d.energie || 3) + " / 5";
       document.getElementById('range-stress').value = d.stress || 2;
       document.getElementById('val-stress').innerText = (d.stress || 2) + " / 5";
+      document.getElementById('liste-emotions').innerHTML = customEmotions.map(em =>
+        `<span class="tag ${(d.emotions || []).includes(em) ? 'actif' : ''}" onclick="toggleEmotion('${em.replace(/'/g, "\\'")}')">${em}</span>`
+      ).join('');
 
       document.getElementById('liste-appuis').innerHTML = customAppuis.map(a =>
         `<span class="tag ${(d.appuis || []).includes(a) ? 'actif' : ''}" onclick="toggleAppui('${a.replace(/'/g, "\\'")}')">${a}</span>`

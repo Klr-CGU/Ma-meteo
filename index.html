@@ -61,6 +61,13 @@
         </div>
 
         <div class="mood-grid" id="mood-grid"></div>
+		
+        <div style="font-size:0.82rem; font-weight:bold; margin: 10px 0 5px;">🎭 Nuances d'émotions (cumulables) :</div>
+        <div class="tags" id="liste-emotions"></div>
+        <div class="add-tag-row" style="margin-bottom:12px;">
+          <input type="text" id="input-emotion" placeholder="Ajouter une émotion perso..." onkeydown="if(event.key==='Enter'){event.preventDefault(); ajouterEmotionPerso();}">
+          <button type="button" onclick="ajouterEmotionPerso()">+</button>
+        </div>
 
         <div class="slider-row">
           <div class="slider-head"><span>🔋 Niveau d'énergie</span><span id="val-energie">3 / 5</span></div>
