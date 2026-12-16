@@ -18,7 +18,8 @@
     <div style="position:relative;">
       <button class="btn-icon" onclick="toggleMenuProfil()" style="font-weight:bold;">👤 Menu ▾</button>
       <div id="menu-profil-dropdown" style="display:none; position:absolute; right:0; top:36px; background:var(--carte-bg); border:1px solid var(--bordure); border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.15); min-width:195px; z-index:900; overflow:hidden;">
-        <div onclick="ouvrirPage('page-export')" style="padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--bordure); font-size:0.88rem;">📤 Sauvegarder / Exporter</div>
+        <div onclick="ouvrirPage('page-securite')" style="padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--bordure); font-size:0.88rem;">🔒 Sécurité (Code PIN)</div>
+		<div onclick="ouvrirPage('page-export')" style="padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--bordure); font-size:0.88rem;">📤 Sauvegarder / Exporter</div>
         <div onclick="ouvrirPage('page-apropos')" style="padding:10px 14px; cursor:pointer; border-bottom:1px solid var(--bordure); font-size:0.88rem;">ℹ️ À propos</div>
         <div onclick="ouvrirPage('page-aide')" style="padding:10px 14px; cursor:pointer; font-size:0.88rem;">🆘 Numéros d'écoute</div>
       </div>
@@ -182,6 +183,34 @@
 
   </div>
 
+  <!-- PAGE : SÉCURITÉ (CODE PIN OPTIONNEL) -->
+  <div id="page-securite" class="carte" style="display:none;">
+    <button type="button" class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour</button>
+    <h2>🔒 Sécurité & Confidentialité</h2>
+    <p style="font-size:0.84rem; color:var(--texte-sec); line-height:1.45;">
+      Tes notes et ressentis restent stockés uniquement sur cet appareil. Si tu prêtes parfois ton téléphone, tu peux activer un <b>code PIN à 4 chiffres</b> demandé à l'ouverture de l'application.
+    </p>
+
+    <div style="background:var(--theme-clair); padding:10px; border-radius:10px; margin-bottom:12px;">
+      <div style="font-size:0.75rem; color:var(--texte-sec);">État du verrouillage :</div>
+      <div id="statut-pin" style="font-size:0.9rem; font-weight:bold; color:var(--theme);">🔓 Désactivé</div>
+    </div>
+
+    <label style="font-size:0.83rem; font-weight:bold; display:block; margin-bottom:5px;">Choisir ou modifier le code (4 chiffres) :</label>
+    <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="input-nouveau-pin" placeholder="Ex : 1234" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid var(--bordure); border-radius:8px; background:transparent; color:var(--texte); font-size:1.1rem; letter-spacing:4px; text-align:center; margin-bottom:10px;">
+
+    <label style="font-size:0.83rem; font-weight:bold; display:block; margin-bottom:5px;">E-mail pour m'envoyer un mémo (facultatif) :</label>
+    <input type="email" id="input-email-pin" placeholder="ton.adresse@exemple.fr" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--bordure); border-radius:8px; background:transparent; color:var(--texte); margin-bottom:10px;">
+
+    <label style="font-size:0.83rem; font-weight:bold; display:block; margin-bottom:5px;">Mot-clé de secours en cas d'oubli :</label>
+    <input type="text" id="input-secours-pin" placeholder="Ex : prénom de mon animal, ville..." style="width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--bordure); border-radius:8px; background:transparent; color:var(--texte); margin-bottom:12px;">
+
+    <button type="button" class="btn-sec" style="width:100%; background:var(--theme); color:white; margin-bottom:8px;" onclick="enregistrerPin()">✅ Activer / Mettre à jour le PIN</button>
+    <button type="button" class="btn-sec" id="btn-mail-pin" style="width:100%; margin-bottom:8px; display:none;" onclick="envoyerMemoPinMail()">📧 M'envoyer mon PIN par e-mail</button>
+    <button type="button" class="btn-sec" id="btn-supprimer-pin" style="width:100%; color:#c97b84; display:none;" onclick="desactiverPin()">🔓 Désactiver le code PIN</button>
+</div>
+
+
   <!-- PAGE : SAUVEGARDER & EXPORTER -->
   <div id="page-export" class="carte" style="display:none;">
     <button type="button" class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour</button>
@@ -272,7 +301,22 @@
     </div>
   </div>
 
- <script src="app.js?v=5"></script>
+  <!-- ÉCRAN DE VERROUILLAGE PIN -->
+  <div id="ecran-verrouillage" style="display:none; position:fixed; inset:0; background:var(--theme-fond); z-index:2000; flex-direction:column; align-items:center; justify-content:center; padding:20px;">
+    <div class="carte" style="width:100%; max-width:340px; text-align:center; padding:20px;">
+      <div style="font-size:2.2rem; margin-bottom:6px;">🔒</div>
+      <h2 style="margin-bottom:6px;">Espace protégé</h2>
+      <p style="font-size:0.84rem; color:var(--texte-sec); margin:0 0 14px 0;">Entrez votre code PIN à 4 chiffres pour ouvrir votre journal :</p>
+      <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="input-verif-pin" placeholder="••••" oninput="verifierPinSaisi(this.value)" style="width:100%; box-sizing:border-box; padding:10px; border:2px solid var(--theme); border-radius:10px; background:transparent; color:var(--texte); font-size:1.4rem; letter-spacing:8px; text-align:center; margin-bottom:8px;">
+      <div id="erreur-pin" style="color:#c97b84; font-size:0.82rem; min-height:18px; font-weight:bold;"></div>
+      <div id="erreur-pin" style="color:#c97b84; font-size:0.82rem; min-height:18px; font-weight:bold; margin-bottom:8px;"></div>
+      <button type="button" class="btn-icon" style="font-size:0.78rem;" onclick="recupererPinOublie()">❓ Code PIN oublié ?</button>
+
+	</div>
+  </div>
+
+
+ <script src="app.js?v=6"></script>
 
 </body>
 </html>

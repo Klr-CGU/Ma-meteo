@@ -520,9 +520,10 @@
 
     function ouvrirPage(pageId) {
       document.getElementById('menu-profil-dropdown').style.display = 'none';
-      ['vue-principale', 'page-export', 'page-apropos', 'page-aide'].forEach(id => {
+      ['vue-principale', 'page-securite', 'page-export', 'page-apropos', 'page-aide'].forEach(id => {
         document.getElementById(id).style.display = id === pageId ? 'block' : 'none';
       });
+	  if (pageId === 'page-securite') rafraichirStatutPin();
     }
 
     function retourAccueil() { ouvrirPage('vue-principale'); }
@@ -674,6 +675,116 @@
       r.readAsText(f);
       e.target.value = '';
     }
+
+    // =========================================================
+    // GESTION DU CODE PIN OPTIONNEL & SECOURS E-MAIL
+    // =========================================================
+    function rafraichirStatutPin() {
+      const pinActuel = localStorage.getItem('meteo_int_pin');
+      const statutEl = document.getElementById('statut-pin');
+      const btnSuppr = document.getElementById('btn-supprimer-pin');
+      const btnMail = document.getElementById('btn-mail-pin');
+
+      document.getElementById('input-email-pin').value = localStorage.getItem('meteo_int_pin_email') || "";
+      document.getElementById('input-secours-pin').value = localStorage.getItem('meteo_int_pin_secours') || "";
+
+      if (pinActuel) {
+        statutEl.innerText = "🔒 Activé (code à 4 chiffres actif)";
+        btnSuppr.style.display = "block";
+        btnMail.style.display = "block";
+      } else {
+        statutEl.innerText = "🔓 Désactivé (accès libre)";
+        btnSuppr.style.display = "none";
+        btnMail.style.display = "none";
+      }
+    }
+
+    function enregistrerPin() {
+      const val = document.getElementById('input-nouveau-pin').value.trim();
+      const email = document.getElementById('input-email-pin').value.trim();
+      const secours = document.getElementById('input-secours-pin').value.trim();
+
+      if (!/^\d{4}$/.test(val)) {
+        alert("Veuillez saisir exactement 4 chiffres (ex : 1234).");
+        return;
+      }
+      localStorage.setItem('meteo_int_pin', val);
+      localStorage.setItem('meteo_int_pin_email', email);
+      localStorage.setItem('meteo_int_pin_secours', secours);
+      document.getElementById('input-nouveau-pin').value = "";
+      rafraichirStatutPin();
+
+      if (email && confirm("🔒 Code PIN enregistré ! Voulez-vous ouvrir votre messagerie maintenant pour vous l'envoyer en mémo par e-mail ?")) {
+        envoyerMemoPinMail();
+      } else {
+        alert("🔒 Code PIN enregistré !");
+      }
+    }
+
+    function envoyerMemoPinMail() {
+      const pin = localStorage.getItem('meteo_int_pin');
+      const email = localStorage.getItem('meteo_int_pin_email') || document.getElementById('input-email-pin').value.trim();
+      if (!pin) return;
+      const sujet = encodeURIComponent("Mémo confidentiel - Code PIN Météo Intérieure");
+      const corps = encodeURIComponent(`Bonjour,\n\nVoici votre code PIN de secours pour l'application Météo Intérieure : ${pin}\n\n(Conservez ce message dans un dossier privé.)`);
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${sujet}&body=${corps}`;
+    }
+
+    function recupererPinOublie() {
+      const pin = localStorage.getItem('meteo_int_pin');
+      const email = localStorage.getItem('meteo_int_pin_email');
+      const secours = localStorage.getItem('meteo_int_pin_secours');
+
+      if (secours) {
+        const rep = prompt("Saisissez votre mot-clé de secours pour afficher votre code PIN :");
+        if (rep !== null && rep.trim().toLowerCase() === secours.toLowerCase()) {
+          alert(`🔓 Votre code PIN est : ${pin}`);
+          return;
+        } else if (rep !== null) {
+          alert("Mot-clé incorrect.");
+        }
+      }
+
+      if (email) {
+        alert(`💡 Pensez à vérifier votre boîte mail (${email}) : recherchez l'objet « Mémo confidentiel - Code PIN Météo Intérieure » si vous vous l'êtes envoyé.`);
+      } else {
+        alert("Aucun mot-clé ni e-mail de secours n'avait été configuré.");
+      }
+    }
+
+    function desactiverPin() {
+      if (confirm("Voulez-vous vraiment désactiver le verrouillage par code PIN ?")) {
+        localStorage.removeItem('meteo_int_pin');
+        localStorage.removeItem('meteo_int_pin_email');
+        localStorage.removeItem('meteo_int_pin_secours');
+        rafraichirStatutPin();
+        alert("🔓 Code PIN désactivé.");
+      }
+    }
+
+    function verifierPinSaisi(val) {
+      const pinSauve = localStorage.getItem('meteo_int_pin');
+      const errEl = document.getElementById('erreur-pin');
+      if (val.length < 4) {
+        errEl.innerText = "";
+        return;
+      }
+      if (val === pinSauve) {
+        document.getElementById('ecran-verrouillage').style.display = 'none';
+        document.getElementById('input-verif-pin').value = "";
+        errEl.innerText = "";
+      } else {
+        errEl.innerText = "Code incorrect, réessayez.";
+        document.getElementById('input-verif-pin').value = "";
+      }
+    }
+
+    if (localStorage.getItem('meteo_int_pin')) {
+      document.getElementById('ecran-verrouillage').style.display = 'flex';
+      setTimeout(() => document.getElementById('input-verif-pin')?.focus(), 150);
+    }
+
+
 
     async function activerProtectionMemoire() {
       const el = document.getElementById('statut-persistance');
