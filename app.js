@@ -97,7 +97,10 @@
         document.getElementById('pane-' + id).style.display = id === onglet ? 'block' : 'none';
         document.getElementById('tab-' + id).classList.toggle('actif', id === onglet);
       });
-      if (onglet === 'bilan') dessinerHistorique();
+       const cal = document.getElementById('carte-calendrier-principal');
+      if (cal) cal.style.display = onglet === 'calme' ? 'none' : 'block';
+	  
+	  if (onglet === 'bilan') dessinerHistorique();
     }
 
     function changerDate(nouvelleDate) {
