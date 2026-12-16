@@ -285,12 +285,54 @@
       document.getElementById('cal-main-grille').innerHTML = html;
     }
 
-    function dessinerHistorique() {
-      const datesTriees = Object.keys(db).filter(k => {
+        function dessinerHistorique() {
+      const toutesDates = Object.keys(db).filter(k => {
         const d = db[k];
-        return d.meteo || (d.appuis && d.appuis.length) || d.bien || d.pese || d.libre;
-      }).sort().reverse().slice(0, 20);
+        return d.meteo || (d.appuis && d.appuis.length) || getNotesListe(d, 'bien').length || getNotesListe(d, 'pese').length || getNotesListe(d, 'libre').length;
+      }).sort().reverse();
 
+      // 1. Calcul des tendances sur les 30 derniers jours
+      const zoneTendances = document.getElementById('zone-tendances');
+      const limite30j = new Date();
+      limite30j.setDate(limite30j.getDate() - 30);
+      const limiteISO = formatDateISO(limite30j);
+
+      const recents = toutesDates.filter(iso => iso >= limiteISO).map(iso => db[iso]);
+
+      if (recents.length === 0) {
+        zoneTendances.innerHTML = "Notez quelques journées pour voir apparaître vos repères.";
+      } else {
+        const moyEnergie = (recents.reduce((s, d) => s + (d.energie || 3), 0) / recents.length).toFixed(1);
+        const moyStress = (recents.reduce((s, d) => s + (d.stress || 2), 0) / recents.length).toFixed(1);
+
+        // Repérage des appuis les plus fréquents les jours positifs (rayonnante ou calme)
+        const compteurAppuis = {};
+        const joursPositifs = recents.filter(d => d.meteo === 'rayonnante' || d.meteo === 'calme');
+        const sourceAppuis = joursPositifs.length > 0 ? joursPositifs : recents;
+
+        sourceAppuis.forEach(d => {
+          (d.appuis || []).forEach(a => {
+            compteurAppuis[a] = (compteurAppuis[a] || 0) + 1;
+          });
+        });
+
+        const topAppuis = Object.entries(compteurAppuis)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([nom, nb]) => `${nom} (${nb}×)`);
+
+        zoneTendances.innerHTML = `
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-num">${recents.length} j</span><span class="stat-lbl">Jours notés</span></div>
+            <div class="stat-card"><span class="stat-num">🔋 ${moyEnergie}/5</span><span class="stat-lbl">Énergie moy.</span></div>
+            <div class="stat-card"><span class="stat-num">🧠 ${moyStress}/5</span><span class="stat-lbl">Stress moy.</span></div>
+          </div>
+          ${topAppuis.length ? `<div style="line-height:1.45;"><b>🌱 Vos meilleurs appuis :</b><br>${topAppuis.join(' • ')}</div>` : ''}
+        `;
+      }
+
+      // 2. Affichage des 20 dernières entrées du journal
+      const datesTriees = toutesDates.slice(0, 20);
       const histEl = document.getElementById('liste-historique-journal');
       if (!datesTriees.length) {
         histEl.innerHTML = "Aucune entrée enregistrée.";
@@ -301,17 +343,22 @@
         const d = db[iso];
         const mObj = METEOS.find(m => m.id === d.meteo);
         const dateFr = new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        const bienTxt = getNotesListe(d, 'bien').join(' • ');
+        const peseTxt = getNotesListe(d, 'pese').join(' • ');
+        const libreTxt = getNotesListe(d, 'libre').join(' • ');
+
         return `<div class="hist-item" onclick="selectionnerJourCal('${iso}'); changerOnglet('journal');" style="cursor:pointer;">
           <div style="display:flex; justify-content:space-between; font-weight:bold;">
             <span>${dateFr} ${mObj ? '• ' + mObj.emoji + ' ' + mObj.label : ''}</span>
             <span style="font-size:0.78rem; color:var(--texte-sec);">🔋${d.energie}/5 • 🧠${d.stress}/5</span>
           </div>
-          ${d.bien ? `<div style="margin-top:3px;">✨ ${d.bien}</div>` : ''}
-          ${d.pese ? `<div style="margin-top:2px; color:var(--texte-sec);">🌧️ ${d.pese}</div>` : ''}
-          ${d.libre ? `<div style="margin-top:2px; font-style:italic;">📝 ${d.libre}</div>` : ''}
+          ${bienTxt ? `<div style="margin-top:3px;">✨ ${bienTxt}</div>` : ''}
+          ${peseTxt ? `<div style="margin-top:2px; color:var(--texte-sec);">🌧️ ${peseTxt}</div>` : ''}
+          ${libreTxt ? `<div style="margin-top:2px; font-style:italic;">📝 ${libreTxt}</div>` : ''}
         </div>`;
       }).join('');
     }
+
 
    
    

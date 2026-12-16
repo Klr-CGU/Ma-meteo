@@ -142,3 +142,10 @@
       background: var(--theme); color: #ffffff; border: none; border-radius: 50%;
       width: 28px; height: 28px; font-weight: bold; cursor: pointer;
     }
+
+/* Tendances & Statistiques douces */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; }
+.stat-card { background: var(--theme-clair); padding: 8px 4px; border-radius: 10px; }
+body.dark .stat-card { background: rgba(255, 255, 255, 0.07); }
+.stat-num { font-size: 1.05rem; font-weight: bold; color: var(--theme); display: block; }
+.stat-lbl { font-size: 0.72rem; color: var(--texte-sec); }
