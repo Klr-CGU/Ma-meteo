@@ -269,11 +269,11 @@
     // ANCRAGE SENSORIEL 5-4-3-2-1
     // =========================================================
     const ETAPES_ANCRAGE = [
-      { num: "5", sens: "👁️", texte: "Nommez 5 choses que vous voyez autour de vous" },
-      { num: "4", sens: "✋", texte: "Repérez 4 textures que vous pouvez toucher" },
-      { num: "3", sens: "👂", texte: "Écoutez 3 sons distincts proches ou lointains" },
-      { num: "2", sens: "👃", texte: "Identifiez 2 odeurs dans l'air ou sur vous" },
-      { num: "1", sens: "👅", texte: "Prenez conscience d'1 goût ou avalez une gorgée d'eau" }
+      { num: "5", sens: "👁️", texte: "Nommes 5 choses que tu vois autour de toi" },
+      { num: "4", sens: "✋", texte: "Repère 4 textures que tu peux toucher" },
+      { num: "3", sens: "👂", texte: "Écoutes 3 sons distincts proches ou lointains" },
+      { num: "2", sens: "👃", texte: "Identifies 2 odeurs dans l'air ou sur toi" },
+      { num: "1", sens: "👅", texte: "Prends conscience d'1 goût ou avales une gorgée d'eau" }
     ];
     let ancrageEtat = [false, false, false, false, false];
 
@@ -364,7 +364,7 @@
       const recents = toutesDates.filter(iso => iso >= limiteISO).map(iso => db[iso]);
 
       if (recents.length === 0) {
-        zoneTendances.innerHTML = "Notez quelques journées pour voir apparaître vos repères.";
+        zoneTendances.innerHTML = "Notes quelques journées pour voir apparaître tes repères.";
       } else {
         const moyEnergie = (recents.reduce((s, d) => s + (d.energie || 3), 0) / recents.length).toFixed(1);
         const moyStress = (recents.reduce((s, d) => s + (d.stress || 2), 0) / recents.length).toFixed(1);

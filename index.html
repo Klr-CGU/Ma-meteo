@@ -114,6 +114,14 @@
 
     <!-- ONGLET 2 : ESPACE CALME -->
     <div id="pane-calme" style="display:none;">
+	
+	  <div class="carte" style="background:var(--theme-clair); border-color:var(--theme); text-align:center; padding:12px;">
+        <p style="margin:0; font-size:0.86rem; line-height:1.45; color:var(--texte);">
+          🌿 <b>Ici, c'est ta boîte à outils pour te recentrer.</b><br>
+          Prends un instant rien que pour toi : respire, pioche une douceur ou ancre-toi dans le présent, à ton rythme et sans pression.
+        </p>
+      </div>
+
       <div class="carte">
         <h2>🫁 Respiration guidée (Cohérence cardiaque)</h2>
         <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 8px 0;">
@@ -129,10 +137,10 @@
       <div class="carte">
         <h2>🧸 Ma boîte à douceur (Premiers secours)</h2>
         <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 10px 0;">
-          Piochez une idée simple quand le moral baisse ou que la tête déborde :
+          Pioche une idée simple quand le moral baisse ou que la tête déborde :
         </p>
         <div id="boite-douceur-resultat" style="background:var(--theme-clair); padding:12px; border-radius:10px; text-align:center; font-weight:bold; margin-bottom:10px; min-height:24px;">
-          Appuyez ci-dessous pour tirer une idée réconfortante
+          Appuies ci-dessous pour tirer une idée réconfortante
         </div>
         <button type="button" class="btn-sec" style="width:100%; margin-bottom:12px;" onclick="piocherDouceur()">🎲 Piocher une idée douce</button>
 
@@ -146,7 +154,7 @@
 	        <div class="carte">
         <h2>🧭 Ancrage sensoriel (Méthode 5-4-3-2-1)</h2>
         <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 10px 0;">
-          En cas de trop-plein ou d'anxiété, cochez chaque étape à votre rythme pour revenir au calme :
+          En cas de trop-plein ou d'anxiété, coches chaque étape à ton rythme pour revenir au calme :
         </p>
         <div id="ancrage-liste" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
         <button type="button" class="btn-sec" style="width:100%;" onclick="reinitialiserAncrage()">🔄 Réinitialiser l'exercice</button>
@@ -159,14 +167,14 @@
 	      <div class="carte">
         <h2>📊 Mes tendances douces (30 derniers jours)</h2>
         <div id="zone-tendances" style="font-size:0.85rem; color:var(--texte-sec);">
-          Notez quelques journées pour voir apparaître vos repères.
+          Notes quelques journées pour voir apparaître tes repères.
         </div>
       </div>
 
       <div class="carte">
         <h2>📖 Entrées du journal</h2>
         <p style="font-size:0.8rem; color:var(--texte-sec); margin:0 0 10px 0;">
-          Appuyez sur une entrée ou sur un jour du calendrier pour le relire ou le modifier.
+          Appuies sur une entrée ou sur un jour du calendrier pour le relire ou le modifier.
         </p>
         <div id="liste-historique-journal" style="color:var(--texte-sec); font-size:0.85rem;">Aucune entrée enregistrée.</div>
       </div>
@@ -185,7 +193,7 @@
     </div>
 
     <p style="font-size:0.82rem; color:var(--texte-sec); margin-bottom:10px;">
-      Choisissez une action (un récapitulatif explicatif s'affichera avant confirmation) :
+      Choisis une action (un récapitulatif explicatif s'affichera avant confirmation) :
     </p>
 
     <button type="button" class="btn-sec" style="width:100%; background:var(--theme); color:white; margin-bottom:8px;" onclick="confirmerActionExport('partage')">📤 Envoyer vers Files / Google Drive</button>
@@ -204,7 +212,7 @@
     <h2>ℹ️ À propos de Météo Intérieure</h2>
     <div style="font-size:0.88rem; line-height:1.5;">
       <p><b>🌿 Espace 100 % gratuit & sans publicité :</b> Conçu sans compte, sans abonnement et sans aucun traqueur publicitaire.</p>
-      <p><b>🔒 Confidentialité absolue :</b> Vos ressentis, notes et exercices restent enregistrés <b>uniquement en local</b> sur votre appareil. Aucune donnée n'est envoyée sur un serveur.</p>
+      <p><b>🔒 Confidentialité absolue :</b> Tes ressentis, notes et exercices restent enregistrés <b>uniquement en local</b> sur ton appareil. Aucune donnée n'est envoyée sur un serveur.</p>
       <p><b>🩺 Note de prudence :</b> Cet outil est un compagnon personnel de bien-être et d'auto-observation ; il ne remplace pas un suivi médical ou psychologique.</p>
     </div>
   </div>
