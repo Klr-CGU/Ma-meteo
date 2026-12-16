@@ -1,0 +1,580 @@
+
+    const THEMES = [
+      { nom: "Vert sauge", p: "#7da88b", c: "#eef5f0", f: "#f7fbf8" },
+      { nom: "Bleu serein", p: "#6ba3be", c: "#ebf4f8", f: "#f6fbfe" },
+      { nom: "Violet lavande", p: "#9d81ba", c: "#f3eef8", f: "#faf7fc" },
+      { nom: "Rose poudré", p: "#d88c9a", c: "#fbeff1", f: "#fff8f9" },
+      { nom: "Ocre doux", p: "#d4a338", c: "#fdf6e2", f: "#fffdf5" },
+      { nom: "Terracotta", p: "#e08e6d", c: "#fcf0eb", f: "#fff9f6" },
+      { nom: "Vert forêt", p: "#4e7a62", c: "#e6efe9", f: "#f4f9f6" },
+      { nom: "Bleu nuit doux", p: "#546e8a", c: "#eaeff4", f: "#f5f8fb" }
+    ];
+
+    const METEOS = [
+      { id: "rayonnante", emoji: "☀️", label: "Rayonnante" },
+      { id: "calme", emoji: "🌤️", label: "Calme" },
+      { id: "mitigee", emoji: "⛅", label: "Mitigée" },
+      { id: "fatiguee", emoji: "🥱", label: "Fatiguée" },
+      { id: "pression", emoji: "⛈️", label: "Sous pression" },
+      { id: "vulnerable", emoji: "🌧️", label: "Vulnérable" }
+    ];
+
+    const DEFAULT_APPUIS = ["😴 Sommeil réparateur", "🌳 Sortie nature", "💧 Bonne hydratation", "📵 Écrans coupés tôt", "🎨 Moment créatif", "💬 Échange bienveillant", "🚶 Marche", "🍵 Pause calme"];
+    const DEFAULT_DOUCEURS = ["Boire une boisson chaude lentement", "Écouter ma chanson réconfortante préférée", "M'enrouler dans un plaid 10 minutes", "Écrire 3 choses simples qui vont bien", "Ouvrir la fenêtre et respirer l'air frais", "Prendre une douche chaude apaisante", "Couper les notifications pendant 1 heure"];
+    const ICONES_TITRE = ["🌿", "🌤️", "🪷", "🌊", "☀️", "🦋", "🌙", "🍵", "✨", "🕊️", "🌱", "💛"];
+    const JOURS_SEM = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+    let db = JSON.parse(localStorage.getItem('meteo_int_db')) || {};
+    let customAppuis = JSON.parse(localStorage.getItem('meteo_int_appuis')) || DEFAULT_APPUIS;
+    let customDouceurs = JSON.parse(localStorage.getItem('meteo_int_douceurs')) || DEFAULT_DOUCEURS;
+    let themeActuel = parseInt(localStorage.getItem('meteo_int_theme')) || 0;
+    let darkMode = localStorage.getItem('meteo_int_dark') === 'true';
+    let accessMode = localStorage.getItem('meteo_int_access') === 'true';
+    let prenom = localStorage.getItem('meteo_int_prenom') || "";
+    let iconeTitre = localStorage.getItem('meteo_int_icone') || "🌿";
+
+    let dateSelectionnee = formatDateISO(new Date());
+    let dateBilan = new Date();
+
+    function formatDateISO(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+    }
+
+    function getJourData(iso) {
+      if (!db[iso]) db[iso] = { meteo: "", energie: 3, stress: 2, appuis: [], bien: "", pese: "", libre: "" };
+      return db[iso];
+    }
+
+    function sauverDB() {
+      localStorage.setItem('meteo_int_db', JSON.stringify(db));
+      rafraichirTout();
+    }
+
+    function appliquerTheme(idx) {
+      themeActuel = idx;
+      localStorage.setItem('meteo_int_theme', idx);
+      const t = THEMES[idx];
+      document.documentElement.style.setProperty('--theme', t.p);
+      document.documentElement.style.setProperty('--theme-clair', t.c);
+      if (!darkMode && !accessMode) document.documentElement.style.setProperty('--theme-fond', t.f);
+      else document.documentElement.style.removeProperty('--theme-fond');
+
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', accessMode ? '#ffffff' : t.p);
+
+      document.getElementById('palette-themes').innerHTML = THEMES.map((th, i) =>
+        `<span class="pastille-theme ${i === idx ? 'actif' : ''}" style="background:${th.p}" title="${th.nom}" onclick="appliquerTheme(${i})"></span>`
+      ).join('');
+    }
+
+    function toggleDarkMode() {
+      darkMode = !darkMode;
+      localStorage.setItem('meteo_int_dark', darkMode);
+      document.body.classList.toggle('dark', darkMode);
+      document.getElementById('btn-dark').innerText = darkMode ? "☀️ Clair" : "🌙 Sombre";
+      if (darkMode && accessMode) toggleAccessMode();
+      appliquerTheme(themeActuel);
+    }
+
+    function toggleAccessMode() {
+      accessMode = !accessMode;
+      localStorage.setItem('meteo_int_access', accessMode);
+      document.body.classList.toggle('access', accessMode);
+      document.getElementById('btn-access').innerText = accessMode ? "👁️ Standard" : "👁️ Lisibilité +";
+      if (accessMode && darkMode) toggleDarkMode();
+      appliquerTheme(themeActuel);
+    }
+
+    function changerOnglet(onglet) {
+      ['journal', 'calme', 'bilan'].forEach(id => {
+        document.getElementById('pane-' + id).style.display = id === onglet ? 'block' : 'none';
+        document.getElementById('tab-' + id).classList.toggle('actif', id === onglet);
+      });
+      if (onglet === 'bilan') dessinerHistorique();
+    }
+
+    function changerDate(nouvelleDate) {
+      if (!nouvelleDate) return;
+      dateSelectionnee = nouvelleDate;
+      rafraichirTout();
+    }
+
+    function choisirMeteo(id) {
+      getJourData(dateSelectionnee).meteo = id;
+      sauverDB();
+    }
+
+    function majCurseur(type, val) {
+      getJourData(dateSelectionnee)[type] = parseInt(val, 10);
+      document.getElementById('val-' + type).innerText = val + " / 5";
+      localStorage.setItem('meteo_int_db', JSON.stringify(db));
+    }
+
+    function toggleAppui(val) {
+      const liste = getJourData(dateSelectionnee).appuis;
+      const idx = liste.indexOf(val);
+      idx > -1 ? liste.splice(idx, 1) : liste.push(val);
+      sauverDB();
+    }
+
+    function ajouterAppuiPerso() {
+      const inp = document.getElementById('input-appui');
+      const val = inp.value.trim();
+      if (!val) return;
+      const label = "🌱 " + val;
+      if (!customAppuis.includes(label)) {
+        customAppuis.push(label);
+        localStorage.setItem('meteo_int_appuis', JSON.stringify(customAppuis));
+      }
+      toggleAppui(label);
+      inp.value = "";
+    }
+
+        function getNotesListe(d, type) {
+      if (Array.isArray(d[type])) return d[type];
+      if (typeof d[type] === 'string' && d[type].trim() !== '') {
+        d[type] = [d[type].trim()];
+        return d[type];
+      }
+      d[type] = [];
+      return d[type];
+    }
+
+    function ajouterNote(type) {
+      const inp = document.getElementById('input-' + type);
+      const val = inp.value.trim();
+      if (!val) return;
+      const d = getJourData(dateSelectionnee);
+      getNotesListe(d, type).push(val);
+      inp.value = "";
+      sauverDB();
+    }
+
+    function modifierNote(type, idx) {
+      const d = getJourData(dateSelectionnee);
+      const liste = getNotesListe(d, type);
+      const nouveau = prompt("Modifier cette note :", liste[idx]);
+      if (nouveau === null) return;
+      const propre = nouveau.trim();
+      if (propre) liste[idx] = propre;
+      else liste.splice(idx, 1);
+      sauverDB();
+    }
+
+    function supprimerNote(type, idx) {
+      const d = getJourData(dateSelectionnee);
+      getNotesListe(d, type).splice(idx, 1);
+      sauverDB();
+    }
+
+
+    // =========================================================
+    // COHÉRENCE CARDIAQUE (5 SEC INSPIRER / 5 SEC EXPIRER)
+    // =========================================================
+    let respInterval = null;
+    let respSecondes = 300;
+
+    function toggleRespiration() {
+      const btn = document.getElementById('btn-resp');
+      const cercle = document.getElementById('resp-cercle');
+      const timerEl = document.getElementById('resp-timer');
+
+      if (respInterval) {
+        clearInterval(respInterval);
+        respInterval = null;
+        respSecondes = 300;
+        cercle.className = 'resp-cercle';
+        cercle.innerText = 'Prête';
+        timerEl.innerText = '05:00';
+        btn.innerText = '▶️ Démarrer la séance (5 min)';
+        return;
+      }
+
+      btn.innerText = '⏹️ Arrêter la séance';
+      let phaseInspire = true;
+      cercle.className = 'resp-cercle inspirer';
+      cercle.innerText = 'Inspirez...';
+
+      respInterval = setInterval(() => {
+        respSecondes--;
+        if (respSecondes <= 0) {
+          toggleRespiration();
+          cercle.innerText = 'Séance terminée ✨';
+          return;
+        }
+        const min = String(Math.floor(respSecondes / 60)).padStart(2, '0');
+        const sec = String(respSecondes % 60).padStart(2, '0');
+        timerEl.innerText = `${min}:${sec}`;
+
+        if (respSecondes % 5 === 0) {
+          phaseInspire = !phaseInspire;
+          cercle.className = phaseInspire ? 'resp-cercle inspirer' : 'resp-cercle expirer';
+          cercle.innerText = phaseInspire ? 'Inspirez...' : 'Expirez...';
+        }
+      }, 1000);
+    }
+
+    // =========================================================
+    // BOÎTE À DOUCEUR
+    // =========================================================
+    function piocherDouceur() {
+      if (!customDouceurs.length) return;
+      const choix = customDouceurs[Math.floor(Math.random() * customDouceurs.length)];
+      document.getElementById('boite-douceur-resultat').innerText = "💛 " + choix;
+    }
+
+    function ajouterDouceurPerso() {
+      const inp = document.getElementById('input-douceur');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!customDouceurs.includes(val)) {
+        customDouceurs.push(val);
+        localStorage.setItem('meteo_int_douceurs', JSON.stringify(customDouceurs));
+      }
+      inp.value = "";
+      rafraichirTout();
+    }
+
+       // =========================================================
+    // CALENDRIER PRINCIPAL & HISTORIQUE DU JOURNAL
+    // =========================================================
+    function changerMoisCal(delta) {
+      dateBilan.setMonth(dateBilan.getMonth() + delta);
+      dessinerCalendrierPrincipal();
+    }
+
+    function allerAujourdhuiCal() {
+      dateBilan = new Date();
+      dateSelectionnee = formatDateISO(new Date());
+      rafraichirTout();
+    }
+
+    function selectionnerJourCal(iso) {
+      dateSelectionnee = iso;
+      if (document.getElementById('pane-calme').style.display !== 'none') {
+        changerOnglet('journal');
+      }
+      rafraichirTout();
+    }
+
+    function dessinerCalendrierPrincipal() {
+      const annee = dateBilan.getFullYear(), mois = dateBilan.getMonth();
+      const nomsMois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+      document.getElementById('mois-cal-titre').innerText = `${nomsMois[mois]} ${annee}`;
+      document.getElementById('cal-main-noms').innerHTML = JOURS_SEM.map(j => `<div class="cal-jour-nom">${j}</div>`).join('');
+
+      const premierJour = new Date(annee, mois, 1).getDay();
+      const decalage = premierJour === 0 ? 6 : premierJour - 1;
+      const nbJours = new Date(annee, mois + 1, 0).getDate();
+      const aujourdhuiISO = formatDateISO(new Date());
+      let html = "<div></div>".repeat(decalage);
+
+      for (let j = 1; j <= nbJours; j++) {
+        const iso = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
+        const data = db[iso];
+        const mObj = data && data.meteo ? METEOS.find(m => m.id === data.meteo) : null;
+        const hasInfo = data && (mObj || (data.appuis && data.appuis.length) || data.bien || data.pese || data.libre);
+        const sel = iso === dateSelectionnee ? 'selected' : '';
+        const auj = iso === aujourdhuiISO ? 'aujourdhui' : '';
+        const moodIcon = mObj ? `<span style="font-size:0.78rem; line-height:1; margin-top:1px;">${mObj.emoji}</span>` : (hasInfo ? '<span style="font-size:0.55rem; line-height:1;">•</span>' : '');
+        html += `<div class="cal-case ${hasInfo ? 'has-data' : ''} ${sel} ${auj}" onclick="selectionnerJourCal('${iso}')">
+          <span>${j}</span>
+          ${moodIcon}
+        </div>`;
+      }
+      document.getElementById('cal-main-grille').innerHTML = html;
+    }
+
+    function dessinerHistorique() {
+      const datesTriees = Object.keys(db).filter(k => {
+        const d = db[k];
+        return d.meteo || (d.appuis && d.appuis.length) || d.bien || d.pese || d.libre;
+      }).sort().reverse().slice(0, 20);
+
+      const histEl = document.getElementById('liste-historique-journal');
+      if (!datesTriees.length) {
+        histEl.innerHTML = "Aucune entrée enregistrée.";
+        return;
+      }
+
+      histEl.innerHTML = datesTriees.map(iso => {
+        const d = db[iso];
+        const mObj = METEOS.find(m => m.id === d.meteo);
+        const dateFr = new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        return `<div class="hist-item" onclick="selectionnerJourCal('${iso}'); changerOnglet('journal');" style="cursor:pointer;">
+          <div style="display:flex; justify-content:space-between; font-weight:bold;">
+            <span>${dateFr} ${mObj ? '• ' + mObj.emoji + ' ' + mObj.label : ''}</span>
+            <span style="font-size:0.78rem; color:var(--texte-sec);">🔋${d.energie}/5 • 🧠${d.stress}/5</span>
+          </div>
+          ${d.bien ? `<div style="margin-top:3px;">✨ ${d.bien}</div>` : ''}
+          ${d.pese ? `<div style="margin-top:2px; color:var(--texte-sec);">🌧️ ${d.pese}</div>` : ''}
+          ${d.libre ? `<div style="margin-top:2px; font-style:italic;">📝 ${d.libre}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+   
+   
+   
+
+    // =========================================================
+    // RAFRAÎCHISSEMENT GLOBAL & LECTURE VOCALE
+    // =========================================================
+    function rafraichirTout() {
+      document.getElementById('date-select').value = dateSelectionnee;
+	   dessinerCalendrierPrincipal();
+      const d = getJourData(dateSelectionnee);
+
+      document.getElementById('mood-grid').innerHTML = METEOS.map(m =>
+        `<button type="button" class="mood-btn ${d.meteo === m.id ? 'actif' : ''}" onclick="choisirMeteo('${m.id}')"><span>${m.emoji}</span>${m.label}</button>`
+      ).join('');
+
+      document.getElementById('range-energie').value = d.energie || 3;
+      document.getElementById('val-energie').innerText = (d.energie || 3) + " / 5";
+      document.getElementById('range-stress').value = d.stress || 2;
+      document.getElementById('val-stress').innerText = (d.stress || 2) + " / 5";
+
+      document.getElementById('liste-appuis').innerHTML = customAppuis.map(a =>
+        `<span class="tag ${(d.appuis || []).includes(a) ? 'actif' : ''}" onclick="toggleAppui('${a.replace(/'/g, "\\'")}')">${a}</span>`
+      ).join('');
+
+            ['bien', 'pese', 'libre'].forEach(type => {
+        const liste = getNotesListe(d, type);
+        document.getElementById('liste-' + type).innerHTML = liste.map((txt, idx) => `
+          <div class="note-item">
+            <span>${txt.replace(/</g, '&lt;')}</span>
+            <div class="note-actions">
+              <button type="button" class="mini-icon-btn" onclick="modifierNote('${type}', ${idx})" title="Modifier">✏️</button>
+              <button type="button" class="mini-icon-btn" onclick="supprimerNote('${type}', ${idx})" title="Supprimer">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+
+
+      document.getElementById('liste-douceurs').innerHTML = customDouceurs.map(x =>
+        `<span class="tag" onclick="document.getElementById('boite-douceur-resultat').innerText='💛 ' + this.innerText">💛 ${x}</span>`
+      ).join('');
+    }
+
+    function stopperLectureVocale() {
+      window.speechSynthesis.cancel();
+      document.getElementById('btn-vocal').innerText = "🔊 Écouter";
+      document.getElementById('btn-vocal-stop').style.display = "none";
+    }
+
+    function gererLectureVocale() {
+      if (!('speechSynthesis' in window)) return alert("Lecture vocale non supportée.");
+      const synth = window.speechSynthesis;
+      const btn = document.getElementById('btn-vocal');
+      const btnStop = document.getElementById('btn-vocal-stop');
+      if (synth.paused) { synth.resume(); btn.innerText = "⏸️ Pause"; return; }
+      if (synth.speaking) { synth.pause(); btn.innerText = "▶️ Reprendre"; return; }
+
+      const d = getJourData(dateSelectionnee);
+      const mObj = METEOS.find(m => m.id === d.meteo);
+      const dateFr = new Date(dateSelectionnee).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      let texte = `Bilan du ${dateFr}. `;
+      if (mObj) texte += `Météo intérieure : ${mObj.label}. `;
+      texte += `Énergie ${d.energie} sur 5, charge mentale ${d.stress} sur 5. `;
+      if (d.appuis && d.appuis.length) texte += `Petits appuis : ${d.appuis.map(a => a.replace(/[^\w\sÀ-ÿ'-]/g, '').trim()).join(', ')}. `;
+      if (d.bien) texte += `Ce qui a fait du bien : ${d.bien}. `;
+      if (d.pese) texte += `Ce qui a pesé : ${d.pese}. `;
+      if (d.libre) texte += `Note libre : ${d.libre}. `;
+
+      const enonce = new SpeechSynthesisUtterance(texte);
+      enonce.lang = 'fr-FR';
+      enonce.rate = 0.95;
+      enonce.onend = stopperLectureVocale;
+      enonce.onerror = stopperLectureVocale;
+      btn.innerText = "⏸️ Pause";
+      btnStop.style.display = "inline-block";
+      synth.speak(enonce);
+    }
+
+    // =========================================================
+    // MENU, PERSONNALISATION, SAUVEGARDE & POP-UPS CONFIRMATION
+    // =========================================================
+    function toggleMenuProfil() {
+      const m = document.getElementById('menu-profil-dropdown');
+      m.style.display = m.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function ouvrirPage(pageId) {
+      document.getElementById('menu-profil-dropdown').style.display = 'none';
+      ['vue-principale', 'page-export', 'page-apropos', 'page-aide'].forEach(id => {
+        document.getElementById(id).style.display = id === pageId ? 'block' : 'none';
+      });
+    }
+
+    function retourAccueil() { ouvrirPage('vue-principale'); }
+
+    function afficherTitre() {
+      document.getElementById('titre-app').innerText = prenom ? `${iconeTitre} L'espace de ${prenom} ✏️` : `${iconeTitre} Météo Intérieure ✏️`;
+    }
+
+    function ouvrirModalTitre() {
+      document.getElementById('input-prenom-modal').value = prenom;
+      dessinerGrilleIcones();
+      document.getElementById('modal-titre').classList.add('ouvert');
+    }
+
+    function dessinerGrilleIcones() {
+      document.getElementById('grille-icones').innerHTML = ICONES_TITRE.map(ic =>
+        `<button type="button" onclick="iconeTitre='${ic}'; dessinerGrilleIcones();" style="font-size:1.3rem; padding:6px; border-radius:8px; cursor:pointer; background:${ic === iconeTitre ? 'var(--theme-clair)' : 'transparent'}; border:2px solid ${ic === iconeTitre ? 'var(--theme)' : 'var(--bordure)'};">${ic}</button>`
+      ).join('');
+    }
+
+    function fermerModalTitre() { document.getElementById('modal-titre').classList.remove('ouvert'); }
+
+    function sauverTitrePerso() {
+      prenom = document.getElementById('input-prenom-modal').value.trim();
+      localStorage.setItem('meteo_int_prenom', prenom);
+      localStorage.setItem('meteo_int_icone', iconeTitre);
+      afficherTitre();
+      fermerModalTitre();
+    }
+
+    function genererSauvegardeJSON() {
+      return JSON.stringify({
+        version: 1,
+        dateExport: new Date().toISOString(),
+        journal: db,
+        customAppuis,
+        customDouceurs,
+        prenom,
+        iconeTitre
+      }, null, 2);
+    }
+
+    let actionExportEnAttente = null;
+
+    function confirmerActionExport(type) {
+      const titreEl = document.getElementById('titre-confirm-export');
+      const texteEl = document.getElementById('texte-confirm-export');
+
+      if (type === 'partage') {
+        titreEl.innerText = "📤 Envoyer vers Files / Drive";
+        texteEl.innerText = "Cette action ouvre le menu de partage de votre téléphone pour enregistrer votre journal complet :\n\n• Vers Files by Google : sauvegarde en interne sur la mémoire du téléphone (hors cloud, à l'abri d'un nettoyage des cookies Chrome).\n• Vers Google Drive : sauvegarde externe sur votre espace cloud personnel.\n\nVoulez-vous continuer ?";
+        actionExportEnAttente = partagerFichierMobile;
+      } else if (type === 'json') {
+        titreEl.innerText = "⬇️ Télécharger la sauvegarde (.json)";
+        texteEl.innerText = "Un fichier complet (.json) va être enregistré dans le dossier « Téléchargements » de votre appareil pour pouvoir tout restaurer en un clic.\n\nContinuer le téléchargement ?";
+        actionExportEnAttente = exporterJSON;
+      } else if (type === 'csv') {
+        titreEl.innerText = "📊 Exporter en tableau (.csv)";
+        texteEl.innerText = "Vos entrées vont être converties en tableau (.csv) lisible sur Excel, Google Sheets ou Numbers.\n\nContinuer l'export ?";
+        actionExportEnAttente = exporterCSV;
+      } else if (type === 'import') {
+        titreEl.innerText = "⬆️ Restaurer une sauvegarde";
+        texteEl.innerText = "⚠️ Attention : cette action va remplacer les entrées actuellement enregistrées dans l'application par celles du fichier choisi.\n\nChoisir le fichier ?";
+        actionExportEnAttente = () => document.getElementById('import-file').click();
+      } else if (type === 'reset') {
+        titreEl.innerText = "🗑️ Tout effacer (Remise à zéro)";
+        texteEl.innerText = "⚠️ Attention : tout votre journal et vos notes personnelles vont être définitivement supprimés de cet appareil.\n\nConfirmer la suppression ?";
+        actionExportEnAttente = () => {
+          db = {};
+          localStorage.removeItem('meteo_int_db');
+          rafraichirTout();
+          alert("Espace remis à zéro.");
+        };
+      }
+      document.getElementById('modal-confirm-export').classList.add('ouvert');
+    }
+
+    function fermerModalConfirm() {
+      document.getElementById('modal-confirm-export').classList.remove('ouvert');
+      actionExportEnAttente = null;
+    }
+
+    document.getElementById('btn-valider-confirm').addEventListener('click', () => {
+      const fn = actionExportEnAttente;
+      fermerModalConfirm();
+      if (typeof fn === 'function') fn();
+    });
+
+    function exporterJSON() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([genererSauvegardeJSON()], { type: "application/json" }));
+      a.download = `meteo_interieure_${formatDateISO(new Date())}.json`;
+      a.click();
+    }
+
+    function exporterCSV() {
+      const dates = Object.keys(db).sort();
+      if (!dates.length) return alert("Aucune entrée à exporter.");
+      const entetes = ["Date", "Météo", "Énergie (/5)", "Stress (/5)", "Petits appuis", "Ce qui a fait du bien", "Ce qui a pesé", "Note libre"];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lignes = dates.map(iso => {
+        const j = db[iso];
+        const mObj = METEOS.find(m => m.id === j.meteo);
+        return [iso, mObj ? mObj.label : '', j.energie || '', j.stress || '', (j.appuis || []).join(', '), j.bien || '', j.pese || '', j.libre || ''].map(esc).join(';');
+      });
+      const csv = '\uFEFF' + [entetes.join(';'), ...lignes].join('\r\n');
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `meteo_interieure_${formatDateISO(new Date())}.csv`;
+      a.click();
+    }
+
+    async function partagerFichierMobile() {
+      const fichier = new File([genererSauvegardeJSON()], "meteo_interieure_sauvegarde.json", { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+        try {
+          await navigator.share({ files: [fichier], title: "Sauvegarde Météo Intérieure" });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      exporterJSON();
+    }
+
+    function importerDonnees(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data && data.journal) {
+            db = data.journal;
+            if (Array.isArray(data.customAppuis)) { customAppuis = data.customAppuis; localStorage.setItem('meteo_int_appuis', JSON.stringify(customAppuis)); }
+            if (Array.isArray(data.customDouceurs)) { customDouceurs = data.customDouceurs; localStorage.setItem('meteo_int_douceurs', JSON.stringify(customDouceurs)); }
+            if (data.prenom !== undefined) { prenom = data.prenom; localStorage.setItem('meteo_int_prenom', prenom); }
+            if (data.iconeTitre) { iconeTitre = data.iconeTitre; localStorage.setItem('meteo_int_icone', iconeTitre); }
+            afficherTitre();
+            sauverDB();
+            alert("Sauvegarde restaurée avec succès !");
+          } else {
+            alert("Format de sauvegarde non reconnu.");
+          }
+        } catch {
+          alert("Fichier invalide.");
+        }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    }
+
+    async function activerProtectionMemoire() {
+      const el = document.getElementById('statut-persistance');
+      if (!navigator.storage || !navigator.storage.persist) {
+        if (el) el.innerText = "Standard (navigateur)";
+        return;
+      }
+      const deja = await navigator.storage.persisted();
+      const ok = deja || await navigator.storage.persist();
+      if (el) el.innerText = ok ? "🔒 Verrouillée (protégée contre le nettoyage auto)" : "🔓 Standard (pensez à exporter régulièrement)";
+    }
+
+    if (darkMode) { document.body.classList.add('dark'); document.getElementById('btn-dark').innerText = "☀️ Clair"; }
+    if (accessMode) { document.body.classList.add('access'); document.getElementById('btn-access').innerText = "👁️ Standard"; }
+    afficherTitre();
+    appliquerTheme(themeActuel);
+    rafraichirTout();
+    activerProtectionMemoire();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
