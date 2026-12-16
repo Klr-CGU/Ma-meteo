@@ -149,3 +149,23 @@
 body.dark .stat-card { background: rgba(255, 255, 255, 0.07); }
 .stat-num { font-size: 1.05rem; font-weight: bold; color: var(--theme); display: block; }
 .stat-lbl { font-size: 0.72rem; color: var(--texte-sec); }
+
+/* Exercice d'ancrage sensoriel 5-4-3-2-1 */
+.ancrage-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border: 1px solid var(--bordure); border-radius: 10px;
+  cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+}
+.ancrage-item.fait {
+  background: var(--theme-clair); border-color: var(--theme);
+  text-decoration: line-through; opacity: 0.75;
+}
+body.dark .ancrage-item.fait { background: rgba(255, 255, 255, 0.08); }
+.ancrage-badge {
+  background: var(--theme); color: #ffffff; font-weight: bold;
+  min-width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+}
+
+
+

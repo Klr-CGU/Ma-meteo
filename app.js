@@ -261,6 +261,40 @@
       inp.value = "";
       rafraichirTout();
     }
+	
+	    // =========================================================
+    // ANCRAGE SENSORIEL 5-4-3-2-1
+    // =========================================================
+    const ETAPES_ANCRAGE = [
+      { num: "5", sens: "👁️", texte: "Nommez 5 choses que vous voyez autour de vous" },
+      { num: "4", sens: "✋", texte: "Repérez 4 textures que vous pouvez toucher" },
+      { num: "3", sens: "👂", texte: "Écoutez 3 sons distincts proches ou lointains" },
+      { num: "2", sens: "👃", texte: "Identifiez 2 odeurs dans l'air ou sur vous" },
+      { num: "1", sens: "👅", texte: "Prenez conscience d'1 goût ou avalez une gorgée d'eau" }
+    ];
+    let ancrageEtat = [false, false, false, false, false];
+
+    function dessinerAncrage() {
+      const container = document.getElementById('ancrage-liste');
+      if (!container) return;
+      container.innerHTML = ETAPES_ANCRAGE.map((et, i) => `
+        <div class="ancrage-item ${ancrageEtat[i] ? 'fait' : ''}" onclick="toggleAncrage(${i})">
+          <span class="ancrage-badge">${ancrageEtat[i] ? '✓' : et.num}</span>
+          <span>${et.sens} ${et.texte}</span>
+        </div>
+      `).join('');
+    }
+
+    function toggleAncrage(idx) {
+      ancrageEtat[idx] = !ancrageEtat[idx];
+      dessinerAncrage();
+    }
+
+    function reinitialiserAncrage() {
+      ancrageEtat = [false, false, false, false, false];
+      dessinerAncrage();
+    }
+
 
        // =========================================================
     // CALENDRIER PRINCIPAL & HISTORIQUE DU JOURNAL
@@ -434,6 +468,8 @@
       document.getElementById('liste-douceurs').innerHTML = customDouceurs.map(x =>
         `<span class="tag" onclick="document.getElementById('boite-douceur-resultat').innerText='💛 ' + this.innerText">💛 ${x}</span>`
       ).join('');
+	  
+	  dessinerAncrage();
     }
 
     function stopperLectureVocale() {

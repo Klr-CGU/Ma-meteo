@@ -142,6 +142,16 @@
           <button type="button" onclick="ajouterDouceurPerso()">+</button>
         </div>
       </div>
+	  
+	        <div class="carte">
+        <h2>🧭 Ancrage sensoriel (Méthode 5-4-3-2-1)</h2>
+        <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 10px 0;">
+          En cas de trop-plein ou d'anxiété, cochez chaque étape à votre rythme pour revenir au calme :
+        </p>
+        <div id="ancrage-liste" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+        <button type="button" class="btn-sec" style="width:100%;" onclick="reinitialiserAncrage()">🔄 Réinitialiser l'exercice</button>
+      </div>
+
     </div>
 
        <!-- ONGLET 3 : HISTORIQUE -->
@@ -254,7 +264,7 @@
     </div>
   </div>
 
- <script src="app.js?v=3"></script>
+ <script src="app.js?v=4"></script>
 
 </body>
 </html>
