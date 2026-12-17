@@ -57,15 +57,15 @@
 
       // --- PAROLES DE FEMMES ---
       { cat: "femmes", texte: "On ne naît pas femme : on le devient.", auteur: "Simone de Beauvoir" },
-      { cat: "femmes", texte: "Dans la vie, rien n'est à craindre, tout est à comprendre.", auteur: "Marie Curie" }
+      { cat: "femmes", texte: "Dans la vie, rien n'est à craindre, tout est à comprendre.", auteur: "Marie Curie" },
       { cat: "femmes", texte: "Je ne réclame aucune faveur pour les femmes, tout ce que je demande à nos frères, c’est qu’ils retirent leur pied de notre nuque.", auteur: "Ruth Bader Ginsburg" },
-      { cat: "femmes", texte: "Personne n’est trop petit pour avoir un impact et changer le monde.", auteur: "Greta Thunberg" };
+      { cat: "femmes", texte: "Personne n’est trop petit pour avoir un impact et changer le monde.", auteur: "Greta Thunberg" },
       { cat: "femmes", texte: "Si tu n'aimes pas quelque chose, change-le. Si tu ne peux pas le changer, change ton attitude.", auteur: "Maya Angelou" },
-      { cat: "femmes", texte: "Avec du cœur, tout est possible.", auteur: "Sarah Hébert" };
+      { cat: "femmes", texte: "Avec du cœur, tout est possible.", auteur: "Sarah Hébert" },
       { cat: "femmes", texte: "Le courage est le prix que la vie exige pour accorder la paix.", auteur: "Amelia Earhart" },
       { cat: "femmes", texte: "Les erreurs ne se regrettent pas, elles s’assument. La peur ne se fuit pas, elle se surmonte. L’amour ne se crie pas, il se prouve.", auteur: "Simone Veil" },
       { cat: "femmes", texte: "Embrassez ce qui vous rend unique, même si cela rend les autres mal à l’aise.", auteur: "Aretha Franklin" },
-      { cat: "femmes", texte: "Il y a des voyages qui se font avec un seul bagage : le cœur.", auteur: "Audrey Hepburn" };
+      { cat: "femmes", texte: "Il y a des voyages qui se font avec un seul bagage : le cœur.", auteur: "Audrey Hepburn" },
       { cat: "femmes", texte: "Je n'ai jamais envié quiconque pour son argent ou sa réussite, mais j'ai toujours envié les gens libres pour leur liberté.", auteur: "Nina Simone" },
       { cat: "femmes", texte: "Ne traversez pas la vie en dormant.", auteur: "Amina Slaoui" },
       { cat: "femmes", texte: "N’osez plus, faites tout simplement.", auteur: "Sandra Rey" },
@@ -95,11 +95,11 @@
       // --- PRENDRE DU RECUL ---
       { cat: "recul", texte: "Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu'ils portent sur les choses.", auteur: "Épictète (Manuel)" },
       { cat: "recul", texte: "Entre le stimulus et la réponse, il existe un espace. Dans cet espace réside notre pouvoir de choisir.", auteur: "Viktor Frankl" },
-      { cat: "recul", texte: "La nature ne se presse jamais, et pourtant tout est accompli.", auteur: "Lao Tseu" }
+      { cat: "recul", texte: "La nature ne se presse jamais, et pourtant tout est accompli.", auteur: "Lao Tseu" },
       { cat: "recul", texte: "Rien n'est réel, tout est permis.", auteur: "Ezio, Assassin's Creed" },
       { cat: "recul", texte: "Tout le monde pense être le héros de sa propre histoire.", auteur: "Beau Jack, Borderlands" }, 
       { cat: "recul", texte: "Chaque personne qu'on s'autorise à aimer, est quelqu'un qu'on prend le risque de perdre.", auteur: "série Grey's Anatomy" },
-	  { cat: "recul", texte: "Le bonheur peut être trouvé même dans les moments les plus sombres si seulement on se souvient d'allumer la lumière.", auteur: "Albus Dumbledore (HArry Potter et le prisonnier d'Azkaban)" },
+	  { cat: "recul", texte: "Le bonheur peut être trouvé même dans les moments les plus sombres si seulement on se souvient d'allumer la lumière.", auteur: "Albus Dumbledore (Harry Potter et le prisonnier d'Azkaban)" },
 	  { cat: "recul", texte: "Notre plus grande gloire n'est point de tomber, mais de savoir nous relever chaque fois que nous tombons.", auteur: "Confucius" },
 	  { cat: "recul", texte: "Si le problème a une solution il ne sert à rien de s'inquiéter, mais s'il n'y a pas de solution, s'inquiéter ne changera rien.", auteur: "Bouddha" },
       { cat: "recul", texte: "Si tu avances, tu meurs. Si tu recules, tu meurs. Alors pourquoi reculer ?", auteur: "Proverbe africain" }, 
