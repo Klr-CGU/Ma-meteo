@@ -206,11 +206,14 @@
       rafraichirTout();
     }
 
-    function choisirMeteo(id) {
+    f    function choisirMeteo(id) {
       getJourData(dateSelectionnee).meteo = id;
       sauverDB();
-	  if (modeCitationMood) tirerCitation(true);
+      if (document.getElementById('select-cat-citation')?.value === 'mood') {
+        tirerCitation(true);
+      }
     }
+
 
     function majCurseur(type, val) {
       getJourData(dateSelectionnee)[type] = parseInt(val, 10);
@@ -619,9 +622,7 @@
       }).join('');
     }
 
-    let citationActuelle = null;
-    let modeCitationMood = false;
-    let modeCitationFemmes = false;
+       let citationActuelle = null;
 
     const MOOD_TO_CAT = {
       rayonnante: "motivation",
@@ -632,39 +633,16 @@
       vulnerable: "reconfort"
     };
 
-    function majStyleBoutonsCitation() {
-      const btnMood = document.getElementById('btn-citation-mood');
-      if (btnMood) {
-        btnMood.innerText = modeCitationMood ? "🎭 Mood : Actif" : "🎭 Mood : Off";
-        btnMood.style.background = modeCitationMood ? "var(--theme)" : "";
-        btnMood.style.color = modeCitationMood ? "#ffffff" : "";
-      }
-      const btnFemmes = document.getElementById('btn-citation-femmes');
-      if (btnFemmes) {
-        btnFemmes.style.background = modeCitationFemmes ? "var(--theme)" : "";
-        btnFemmes.style.color = modeCitationFemmes ? "#ffffff" : "";
-      }
-    }
-
-    function basculerModeCitationMood() {
-      modeCitationMood = !modeCitationMood;
-      if (modeCitationMood) modeCitationFemmes = false;
-      majStyleBoutonsCitation();
-      tirerCitation(true);
-    }
-
-    function basculerModeCitationFemmes() {
-      modeCitationFemmes = !modeCitationFemmes;
-      if (modeCitationFemmes) modeCitationMood = false;
-      majStyleBoutonsCitation();
-      tirerCitation(true);
-    }
-
     function tirerCitation(forcerAleatoire = false) {
+      const choixSelect = document.getElementById('select-cat-citation')?.value || 'jour';
       const d = getJourData(dateSelectionnee);
+
       let catCible = null;
-      if (modeCitationFemmes) catCible = "femmes";
-      else if (modeCitationMood && d.meteo) catCible = MOOD_TO_CAT[d.meteo];
+      if (choixSelect === 'mood') {
+        catCible = d.meteo ? MOOD_TO_CAT[d.meteo] : null;
+      } else if (choixSelect !== 'jour') {
+        catCible = choixSelect; // 'femmes', 'reconfort', 'motivation', 'calme', 'recul'
+      }
 
       const pool = catCible
         ? BIBLIOTHEQUE_CITATIONS.filter(c => c.cat === catCible)
@@ -673,7 +651,7 @@
       if (!pool.length) return;
 
       let choisie;
-      if (!modeCitationMood && !modeCitationFemmes && !forcerAleatoire) {
+      if (choixSelect === 'jour' && !forcerAleatoire) {
         const todayStr = formatDateISO(new Date());
         let hash = 0;
         for (let i = 0; i < todayStr.length; i++) hash = (hash * 31 + todayStr.charCodeAt(i)) % pool.length;
@@ -692,6 +670,7 @@
       const autEl = document.getElementById('citation-auteur');
       if (autEl) autEl.innerText = `— ${choisie.auteur}`;
     }
+
 
 
 

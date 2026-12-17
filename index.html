@@ -45,13 +45,24 @@
       <div id="citation-texte" class="citation-compacte" onclick="this.classList.toggle('etendue')" title="Appuyer pour lire en entier"></div>
       <div id="citation-auteur" style="font-size:0.75rem; color:var(--texte-sec); text-align:right; margin:4px 0 8px 0;"></div>
 
-      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">
-        <button type="button" class="btn-icon" id="btn-citation-mood" onclick="basculerModeCitationMood()">🎭 Mood : Off</button>
-		<button type="button" class="btn-icon" id="btn-citation-femmes" onclick="basculerModeCitationFemmes()">♀️ Femmes</button>
-        <button type="button" class="btn-icon" onclick="tirerCitation(true)">🔄 Autre citation</button>
-        <button type="button" class="btn-icon" onclick="garderCitationDansJournal()">💛 Garder dans mes notes</button>
+      <div style="display:flex; gap:6px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <select id="select-cat-citation" onchange="tirerCitation(true)" aria-label="Choisir le thème des citations" style="padding:5px 8px; border-radius:20px; border:1px solid var(--bordure); background:var(--carte-bg); color:var(--texte); font-size:0.8rem; font-weight:600; cursor:pointer;">
+          <option value="jour">🎲 Toutes (du jour)</option>
+          <option value="mood">🎭 Selon mon mood</option>
+          <option value="femmes">♀️ Femmes</option>
+          <option value="reconfort">🤍 Réconfort</option>
+          <option value="motivation">🔥 Motivation</option>
+          <option value="calme">🌿 Apaisement</option>
+          <option value="recul">🧭 Prendre du recul</option>
+        </select>
+
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-icon" onclick="tirerCitation(true)" title="Autre citation">🔄 Autre</button>
+          <button type="button" class="btn-icon" onclick="garderCitationDansJournal()" title="Garder dans mes notes">💛 Garder</button>
+        </div>
       </div>
     </div>
+
 
 
     <!-- CALENDRIER PRINCIPAL (AVEC ÉMOJI MÉTÉO) -->
@@ -364,7 +375,7 @@
   </div>
 
 
- <script src="app.js?v=12"></script>
+ <script src="app.js?v=13"></script>
 
 </body>
 </html>
