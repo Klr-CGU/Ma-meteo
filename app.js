@@ -35,22 +35,79 @@
       { cat: "reconfort", texte: "Même la nuit la plus sombre prendra fin et le soleil se lèvera.", auteur: "Victor Hugo (Les Misérables)" },
       { cat: "reconfort", texte: "Il n'y a pas de honte à avancer lentement, tant que l'on ne s'arrête pas tout à fait.", auteur: "Proverbe" },
       { cat: "reconfort", texte: "Soyez doux avec vous-même : vous faites du mieux que vous pouvez avec ce que vous avez aujourd'hui.", auteur: "Pensée bienveillante" },
+	  { cat: "reconfort", texte: "L’espoir est ce qui nous rend forts. C’est pourquoi nous sommes ici. C’est avec quoi nous combattons lorsque tout le reste est perdu.", auteur: "God of War 3" },
+      { cat: "reconfort", texte: "Quelle que soit la noirceur de la nuit, le matin arrive toujours.", auteur: "Final Fantasy X" },
+      { cat: "reconfort", texte: "Le courage n’a pas besoin d’être rappelé, car il n’est jamais oublié.", auteur: "Legend of Zelda: Breath of the Wild" },
+      { cat: "reconfort", texte: "Un jour la mer aura emporté tout le sable. Les océans s'assècheront, et le soleil s'éteindra. Mais quand ce jour viendra, je t'aimerai encore. Mon amour sera éternel.", auteur: "Les frères Scott" },
+	  { cat: "reconfort", texte: "La vie n'a pas à être parfaite pour être merveilleuse.", auteur: "Jay-Z" },
+
 
       // --- MOTIVATION ---
       { cat: "motivation", texte: "Un voyage de mille lieues commence toujours par un premier pas.", auteur: "Lao Tseu" },
       { cat: "motivation", texte: "Ils ne savaient pas que c'était impossible, alors ils l'ont fait.", auteur: "Mark Twain" },
       { cat: "motivation", texte: "La persévérance n'est pas une longue course ; ce sont plusieurs petites courses l'une après l'autre.", auteur: "Walter Elliot" },
+      { cat: "motivation", texte: "Un célèbre explorateur a dit un jour que l’extraordinaire est dans ce que nous faisons, et non dans ce que nous sommes.", auteur: "Tomb Raider (2013)" },
+      { cat: "motivation", texte: "Nous faisons tous des choix, mais en réalité, ce sont ces choix qui nous font.", auteur: "Bioshock" }, 
+      { cat: "motivation", texte: "Il est temps de botter des culs et de mâcher du chewing-gum, et je n’ai plus de chewing-gum !", auteur: "Duke Nukem" },
+      { cat: "motivation", texte: "Si nos vies sont déjà écrites, il faudrait un homme courageux pour changer le scénario.", auteur: "Alan Wake" }, 
+      { cat: "motivation", texte: "Les hommes ne trébuchent pas sur les montagnes, mais ils tombent sur des pierres.", auteur: "Esquie, Expédition 33" },
+      { cat: "motivation", texte: "Nous devons accepter les choses comme elles sont, pas comme nous voudrions qu'elles soient.", auteur: "Renoir, Expédition 33" }, 
+      { cat: "motivation", texte: "L'exception confirme l'aigle, alors j'ai pris mon envol.", auteur: "Oxmo Puccino" }, 
+      { cat: "motivation", texte: "On a traité de rêveurs et d'utopistes tous ceux qui, dans l'histoire, ont fait bouger les choses.", auteur: "Abd al Malik" }, 
+
+      // --- PAROLES DE FEMMES ---
+      { cat: "femmes", texte: "On ne naît pas femme : on le devient.", auteur: "Simone de Beauvoir" },
+      { cat: "femmes", texte: "Dans la vie, rien n'est à craindre, tout est à comprendre.", auteur: "Marie Curie" }
+      { cat: "femmes", texte: "Je ne réclame aucune faveur pour les femmes, tout ce que je demande à nos frères, c’est qu’ils retirent leur pied de notre nuque.", auteur: "Ruth Bader Ginsburg" },
+      { cat: "femmes", texte: "Personne n’est trop petit pour avoir un impact et changer le monde.", auteur: "Greta Thunberg" };
+      { cat: "femmes", texte: "Si tu n'aimes pas quelque chose, change-le. Si tu ne peux pas le changer, change ton attitude.", auteur: "Maya Angelou" },
+      { cat: "femmes", texte: "Avec du cœur, tout est possible.", auteur: "Sarah Hébert" };
+      { cat: "femmes", texte: "Le courage est le prix que la vie exige pour accorder la paix.", auteur: "Amelia Earhart" },
+      { cat: "femmes", texte: "Les erreurs ne se regrettent pas, elles s’assument. La peur ne se fuit pas, elle se surmonte. L’amour ne se crie pas, il se prouve.", auteur: "Simone Veil" },
+      { cat: "femmes", texte: "Embrassez ce qui vous rend unique, même si cela rend les autres mal à l’aise.", auteur: "Aretha Franklin" },
+      { cat: "femmes", texte: "Il y a des voyages qui se font avec un seul bagage : le cœur.", auteur: "Audrey Hepburn" };
+      { cat: "femmes", texte: "Je n'ai jamais envié quiconque pour son argent ou sa réussite, mais j'ai toujours envié les gens libres pour leur liberté.", auteur: "Nina Simone" },
+      { cat: "femmes", texte: "Ne traversez pas la vie en dormant.", auteur: "Amina Slaoui" },
+      { cat: "femmes", texte: "N’osez plus, faites tout simplement.", auteur: "Sandra Rey" },
+      { cat: "femmes", texte: "Je suis persuadée que les rêves d’aujourd’hui seront les réalités de demain.", auteur: "Malala Yousafzai" }, 
+      { cat: "femmes", texte: "Ne vous résignez jamais.", auteur: "Gisèle Halimi" },
+      { cat: "femmes", texte: "Vous ne devez jamais avoir peur de ce que vous faites, quand vous faites ce qui est juste.", auteur: "Rosa Parks" },
+
+
 
       // --- APAISEMENT / CALME ---
       { cat: "calme", texte: "La paix vient de l'intérieur. Ne la cherchez pas à l'extérieur.", auteur: "Bouddha" },
       { cat: "calme", texte: "Ralentir n'est pas perdre du temps, c'est reprendre son souffle.", auteur: "Pensée apaisante" },
       { cat: "calme", texte: "Ne te laisse pas troubler par l'ensemble de ta vie ; concentre-toi uniquement sur l'instant présent.", auteur: "Marc Aurèle (Pensées pour moi-même)" },
+      { cat: "calme", texte: "Cherche un arbre et laisse lui t'apprendre le calme.", auteur: "Eckhart Tolle" }, 
+      { cat: "calme", texte: "L'idéal du calme est dans un chat assis.", auteur: "Jules Renard" }, 
+      { cat: "calme", texte: "Le calme, la quiétude, sont choses qui dépendent plus des dispositions intérieures de l'esprit que des circonstances extérieures et l'on peut les goûter même au milieu d'une apparente agitation.", auteur: "Alexandra David-Neel" }, 
+	  { cat: "calme", texte: "Gardez votre calme ; la colère n'est pas un argument.", auteur: "Daniel Webster" }, 
+	  { cat: "calme", texte: "Sois comme un canard : calme en surface, mais pédalant comme un fou en dessous.", auteur: "Michael Caine" },
+      { cat: "calme", texte: "Si tu ne trouves pas le calme, ici et maintenant, tu le trouveras où et tu le trouveras quand ?", auteur: "Maître Dögen" },
+      { cat: "calme", texte: "C'est à l'endroit où l'eau est la plus profonde qu'elle est le plus calme.", auteur: "William Shakespeare" }, 
+      { cat: "calme", texte: "Rien n'est plus douloureusement calme qu'un crépuscule d'automne.", auteur: "Emile Zola" }, 
+      { cat: "calme", texte: "Une mer calme n'a jamais fait un bon marin.", auteur: "Proverbe anglais" },
+      { cat: "calme", texte: "Rien ne préserve mieux la fraîcheur de la vie que le calme d'un coeur brûlant.", auteur: "Christian Bobin" },
+      { cat: "calme", texte: "La douceur calme la colère.", auteur: "Thomas Gatabazi" }, 
+	  { cat: "calme", texte: "Le seul métronome qui calme vraiment mon coeur c'est la cadence de mes pas sur des routes sans fin.", auteur: "Alain Cadéo" }, 
 
       // --- PRENDRE DU RECUL ---
       { cat: "recul", texte: "Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu'ils portent sur les choses.", auteur: "Épictète (Manuel)" },
       { cat: "recul", texte: "Entre le stimulus et la réponse, il existe un espace. Dans cet espace réside notre pouvoir de choisir.", auteur: "Viktor Frankl" },
       { cat: "recul", texte: "La nature ne se presse jamais, et pourtant tout est accompli.", auteur: "Lao Tseu" }
-    ];
+      { cat: "recul", texte: "Rien n'est réel, tout est permis.", auteur: "Ezio, Assassin's Creed" },
+      { cat: "recul", texte: "Tout le monde pense être le héros de sa propre histoire.", auteur: "Beau Jack, Borderlands" }, 
+      { cat: "recul", texte: "Chaque personne qu'on s'autorise à aimer, est quelqu'un qu'on prend le risque de perdre.", auteur: "série Grey's Anatomy" },
+	  { cat: "recul", texte: "Le bonheur peut être trouvé même dans les moments les plus sombres si seulement on se souvient d'allumer la lumière.", auteur: "Albus Dumbledore (HArry Potter et le prisonnier d'Azkaban)" },
+	  { cat: "recul", texte: "Notre plus grande gloire n'est point de tomber, mais de savoir nous relever chaque fois que nous tombons.", auteur: "Confucius" },
+	  { cat: "recul", texte: "Si le problème a une solution il ne sert à rien de s'inquiéter, mais s'il n'y a pas de solution, s'inquiéter ne changera rien.", auteur: "Bouddha" },
+      { cat: "recul", texte: "Si tu avances, tu meurs. Si tu recules, tu meurs. Alors pourquoi reculer ?", auteur: "Proverbe africain" }, 
+      { cat: "recul", texte: "Pour aller de l'avant, il faut prendre du recul Car prendre du recul, c'est prendre de l'élan.", auteur: "MC Solaar — Le Bien, le mal" },
+      { cat: "recul", texte: "Si le mal brille dans toute sa splendeur C'est devant le pire que le bien prend toute sa valeur.", auteur: "Oxmo Puccino - Un flingue et des roses" },
+      { cat: "recul", texte: "Certaines personnes rendent ta vie meilleure en faisant partie de celle-ci, alors que d'autres la rendent meilleure en la quittant.", auteur: "Wiz Khalifa" },
+      { cat: "recul", texte: "Parfois, une perte est la meilleure chose qui puisse arriver. Cela vous apprend ce que vous auriez dû faire la prochaine fois.", auteur: "Snoop Dogg" },
+	];
 
 
     const DEFAULT_APPUIS = ["😴 Sommeil réparateur", "🌳 Sortie nature", "💧 Bonne hydratation", "📵 Écrans coupés tôt", "🎨 Moment créatif", "💬 Échange bienveillant", "🚶 Marche", "🍵 Pause calme"];
@@ -562,9 +619,9 @@
       }).join('');
     }
 
-
-        let citationActuelle = null;
+    let citationActuelle = null;
     let modeCitationMood = false;
+    let modeCitationFemmes = false;
 
     const MOOD_TO_CAT = {
       rayonnante: "motivation",
@@ -575,20 +632,39 @@
       vulnerable: "reconfort"
     };
 
+    function majStyleBoutonsCitation() {
+      const btnMood = document.getElementById('btn-citation-mood');
+      if (btnMood) {
+        btnMood.innerText = modeCitationMood ? "🎭 Mood : Actif" : "🎭 Mood : Off";
+        btnMood.style.background = modeCitationMood ? "var(--theme)" : "";
+        btnMood.style.color = modeCitationMood ? "#ffffff" : "";
+      }
+      const btnFemmes = document.getElementById('btn-citation-femmes');
+      if (btnFemmes) {
+        btnFemmes.style.background = modeCitationFemmes ? "var(--theme)" : "";
+        btnFemmes.style.color = modeCitationFemmes ? "#ffffff" : "";
+      }
+    }
+
     function basculerModeCitationMood() {
       modeCitationMood = !modeCitationMood;
-      const btn = document.getElementById('btn-citation-mood');
-      if (btn) {
-        btn.innerText = modeCitationMood ? "🎭 Mood : Actif" : "🎭 Mood : Off";
-        btn.style.background = modeCitationMood ? "var(--theme)" : "";
-        btn.style.color = modeCitationMood ? "#ffffff" : "";
-      }
+      if (modeCitationMood) modeCitationFemmes = false;
+      majStyleBoutonsCitation();
+      tirerCitation(true);
+    }
+
+    function basculerModeCitationFemmes() {
+      modeCitationFemmes = !modeCitationFemmes;
+      if (modeCitationFemmes) modeCitationMood = false;
+      majStyleBoutonsCitation();
       tirerCitation(true);
     }
 
     function tirerCitation(forcerAleatoire = false) {
       const d = getJourData(dateSelectionnee);
-      const catCible = (modeCitationMood && d.meteo) ? MOOD_TO_CAT[d.meteo] : null;
+      let catCible = null;
+      if (modeCitationFemmes) catCible = "femmes";
+      else if (modeCitationMood && d.meteo) catCible = MOOD_TO_CAT[d.meteo];
 
       const pool = catCible
         ? BIBLIOTHEQUE_CITATIONS.filter(c => c.cat === catCible)
@@ -597,7 +673,7 @@
       if (!pool.length) return;
 
       let choisie;
-      if (!modeCitationMood && !forcerAleatoire) {
+      if (!modeCitationMood && !modeCitationFemmes && !forcerAleatoire) {
         const todayStr = formatDateISO(new Date());
         let hash = 0;
         for (let i = 0; i < todayStr.length; i++) hash = (hash * 31 + todayStr.charCodeAt(i)) % pool.length;
@@ -616,6 +692,7 @@
       const autEl = document.getElementById('citation-auteur');
       if (autEl) autEl.innerText = `— ${choisie.auteur}`;
     }
+
 
 
     function garderCitationDansJournal() {
