@@ -7,9 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=2">
-
-  
+  <link rel="stylesheet" href="style.css?v=2">  
 </head>
 
 <body>
@@ -41,6 +39,19 @@
       <button class="nav-tab" id="tab-sommeil" onclick="changerOnglet('sommeil')">😴 Sommeil</button>
 	  <button class="nav-tab" id="tab-bilan" onclick="changerOnglet('bilan')">📅 Historique</button>
     </div>
+
+    <!-- CARTE CITATION COMPACTE (AU-DESSUS DU CALENDRIER) -->
+    <div class="carte" id="carte-citations" style="padding:11px 14px;">
+      <div id="citation-texte" class="citation-compacte" onclick="this.classList.toggle('etendue')" title="Appuyer pour lire en entier"></div>
+      <div id="citation-auteur" style="font-size:0.75rem; color:var(--texte-sec); text-align:right; margin:4px 0 8px 0;"></div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between;">
+        <button type="button" class="btn-icon" id="btn-citation-mood" onclick="basculerModeCitationMood()">🎭 Mood : Off</button>
+        <button type="button" class="btn-icon" onclick="tirerCitation(true)">🔄 Autre citation</button>
+        <button type="button" class="btn-icon" onclick="garderCitationDansJournal()">💛 Garder dans mes notes</button>
+      </div>
+    </div>
+
 
     <!-- CALENDRIER PRINCIPAL (AVEC ÉMOJI MÉTÉO) -->
     <div class="carte" id="carte-calendrier-principal">
@@ -352,7 +363,7 @@
   </div>
 
 
- <script src="app.js?v=9"></script>
+ <script src="app.js?v=11"></script>
 
 </body>
 </html>

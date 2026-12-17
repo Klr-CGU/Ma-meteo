@@ -26,6 +26,33 @@
     ];
     const FACTEURS_SOMMEIL = ["📵 Sans écran avant dormir", "🍵 Tisane / Calme", "⏰ Coucher régulier", "💭 Ruminations", "🌡️ Chaleur / Bruit", "☕ Caféine tardive"];
 
+    // =========================================================
+    // TA BIBLIOTHÈQUE DE CITATIONS (MODIFIABLE LIBREMENT)
+    // Catégories possibles : 'reconfort', 'motivation', 'calme', 'recul'
+    // =========================================================
+    const BIBLIOTHEQUE_CITATIONS = [
+      // --- RÉCONFORT ---
+      { cat: "reconfort", texte: "Même la nuit la plus sombre prendra fin et le soleil se lèvera.", auteur: "Victor Hugo (Les Misérables)" },
+      { cat: "reconfort", texte: "Il n'y a pas de honte à avancer lentement, tant que l'on ne s'arrête pas tout à fait.", auteur: "Proverbe" },
+      { cat: "reconfort", texte: "Soyez doux avec vous-même : vous faites du mieux que vous pouvez avec ce que vous avez aujourd'hui.", auteur: "Pensée bienveillante" },
+
+      // --- MOTIVATION ---
+      { cat: "motivation", texte: "Un voyage de mille lieues commence toujours par un premier pas.", auteur: "Lao Tseu" },
+      { cat: "motivation", texte: "Ils ne savaient pas que c'était impossible, alors ils l'ont fait.", auteur: "Mark Twain" },
+      { cat: "motivation", texte: "La persévérance n'est pas une longue course ; ce sont plusieurs petites courses l'une après l'autre.", auteur: "Walter Elliot" },
+
+      // --- APAISEMENT / CALME ---
+      { cat: "calme", texte: "La paix vient de l'intérieur. Ne la cherchez pas à l'extérieur.", auteur: "Bouddha" },
+      { cat: "calme", texte: "Ralentir n'est pas perdre du temps, c'est reprendre son souffle.", auteur: "Pensée apaisante" },
+      { cat: "calme", texte: "Ne te laisse pas troubler par l'ensemble de ta vie ; concentre-toi uniquement sur l'instant présent.", auteur: "Marc Aurèle (Pensées pour moi-même)" },
+
+      // --- PRENDRE DU RECUL ---
+      { cat: "recul", texte: "Ce qui trouble les hommes, ce ne sont pas les choses, mais les jugements qu'ils portent sur les choses.", auteur: "Épictète (Manuel)" },
+      { cat: "recul", texte: "Entre le stimulus et la réponse, il existe un espace. Dans cet espace réside notre pouvoir de choisir.", auteur: "Viktor Frankl" },
+      { cat: "recul", texte: "La nature ne se presse jamais, et pourtant tout est accompli.", auteur: "Lao Tseu" }
+    ];
+
+
     const DEFAULT_APPUIS = ["😴 Sommeil réparateur", "🌳 Sortie nature", "💧 Bonne hydratation", "📵 Écrans coupés tôt", "🎨 Moment créatif", "💬 Échange bienveillant", "🚶 Marche", "🍵 Pause calme"];
     const DEFAULT_EMOTIONS = [
       "🌿 Sérénité", "🙏 Gratitude", "🌟 Fierté", "😮‍💨 Soulagement", "💡 Inspiration", "💛 Tendresse",
@@ -99,17 +126,22 @@
       appliquerTheme(themeActuel);
     }
 
-    function changerOnglet(onglet) {
+        function changerOnglet(onglet) {
       ['journal', 'calme', 'sommeil', 'bilan'].forEach(id => {
         document.getElementById('pane-' + id).style.display = id === onglet ? 'block' : 'none';
         document.getElementById('tab-' + id).classList.toggle('actif', id === onglet);
       });
-       const cal = document.getElementById('carte-calendrier-principal');
+
+      const cal = document.getElementById('carte-calendrier-principal');
       if (cal) cal.style.display = onglet === 'calme' ? 'none' : 'block';
-	  
-	  if (onglet === 'sommeil') dessinerSommeil();
-	  if (onglet === 'bilan') dessinerHistorique();
+
+      const cit = document.getElementById('carte-citations');
+      if (cit) cit.style.display = onglet === 'journal' ? 'block' : 'none';
+
+      if (onglet === 'sommeil') dessinerSommeil();
+      if (onglet === 'bilan') dessinerHistorique();
     }
+
 
     function changerDate(nouvelleDate) {
       if (!nouvelleDate) return;
@@ -120,6 +152,7 @@
     function choisirMeteo(id) {
       getJourData(dateSelectionnee).meteo = id;
       sauverDB();
+	  if (modeCitationMood) tirerCitation(true);
     }
 
     function majCurseur(type, val) {
@@ -530,7 +563,75 @@
     }
 
 
-   
+        let citationActuelle = null;
+    let modeCitationMood = false;
+
+    const MOOD_TO_CAT = {
+      rayonnante: "motivation",
+      calme: "calme",
+      mitigee: "recul",
+      fatiguee: "reconfort",
+      pression: "calme",
+      vulnerable: "reconfort"
+    };
+
+    function basculerModeCitationMood() {
+      modeCitationMood = !modeCitationMood;
+      const btn = document.getElementById('btn-citation-mood');
+      if (btn) {
+        btn.innerText = modeCitationMood ? "🎭 Mood : Actif" : "🎭 Mood : Off";
+        btn.style.background = modeCitationMood ? "var(--theme)" : "";
+        btn.style.color = modeCitationMood ? "#ffffff" : "";
+      }
+      tirerCitation(true);
+    }
+
+    function tirerCitation(forcerAleatoire = false) {
+      const d = getJourData(dateSelectionnee);
+      const catCible = (modeCitationMood && d.meteo) ? MOOD_TO_CAT[d.meteo] : null;
+
+      const pool = catCible
+        ? BIBLIOTHEQUE_CITATIONS.filter(c => c.cat === catCible)
+        : BIBLIOTHEQUE_CITATIONS;
+
+      if (!pool.length) return;
+
+      let choisie;
+      if (!modeCitationMood && !forcerAleatoire) {
+        const todayStr = formatDateISO(new Date());
+        let hash = 0;
+        for (let i = 0; i < todayStr.length; i++) hash = (hash * 31 + todayStr.charCodeAt(i)) % pool.length;
+        choisie = pool[hash];
+      } else {
+        const candidats = pool.length > 1 ? pool.filter(c => c !== citationActuelle) : pool;
+        choisie = candidats[Math.floor(Math.random() * candidats.length)];
+      }
+
+      citationActuelle = choisie;
+      const txtEl = document.getElementById('citation-texte');
+      if (txtEl) {
+        txtEl.classList.remove('etendue');
+        txtEl.innerText = `« ${choisie.texte} »`;
+      }
+      const autEl = document.getElementById('citation-auteur');
+      if (autEl) autEl.innerText = `— ${choisie.auteur}`;
+    }
+
+
+    function garderCitationDansJournal() {
+      if (!citationActuelle) return;
+      const d = getJourData(dateSelectionnee);
+      const phrase = `« ${citationActuelle.texte} » (${citationActuelle.auteur})`;
+      const liste = getNotesListe(d, 'bien');
+      if (!liste.includes(phrase)) {
+        liste.push(phrase);
+        sauverDB();
+        alert("💛 Citation ajoutée dans « Ce qui m'a fait du bien aujourd'hui » !");
+      } else {
+        alert("Cette citation est déjà enregistrée dans vos notes du jour.");
+      }
+    }
+
    
    
 
@@ -907,6 +1008,8 @@
     afficherTitre();
     appliquerTheme(themeActuel);
     rafraichirTout();
+	
+	
     activerProtectionMemoire();
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
