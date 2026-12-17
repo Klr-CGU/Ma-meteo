@@ -19,6 +19,13 @@
       { id: "vulnerable", emoji: "🌧️", label: "Vulnérable" }
     ];
 
+    const QUALITES_SOMMEIL = [
+      { id: "reparateur", emoji: "😴", label: "Réparateur" },
+      { id: "correct", emoji: "🙂", label: "Correct" },
+      { id: "agite", emoji: "🥱", label: "Agité / Haché" }
+    ];
+    const FACTEURS_SOMMEIL = ["📵 Sans écran avant dormir", "🍵 Tisane / Calme", "⏰ Coucher régulier", "💭 Ruminations", "🌡️ Chaleur / Bruit", "☕ Caféine tardive"];
+
     const DEFAULT_APPUIS = ["😴 Sommeil réparateur", "🌳 Sortie nature", "💧 Bonne hydratation", "📵 Écrans coupés tôt", "🎨 Moment créatif", "💬 Échange bienveillant", "🚶 Marche", "🍵 Pause calme"];
     const DEFAULT_EMOTIONS = [
       "🌿 Sérénité", "🙏 Gratitude", "🌟 Fierté", "😮‍💨 Soulagement", "💡 Inspiration", "💛 Tendresse",
@@ -93,13 +100,14 @@
     }
 
     function changerOnglet(onglet) {
-      ['journal', 'calme', 'bilan'].forEach(id => {
+      ['journal', 'calme', 'sommeil', 'bilan'].forEach(id => {
         document.getElementById('pane-' + id).style.display = id === onglet ? 'block' : 'none';
         document.getElementById('tab-' + id).classList.toggle('actif', id === onglet);
       });
        const cal = document.getElementById('carte-calendrier-principal');
       if (cal) cal.style.display = onglet === 'calme' ? 'none' : 'block';
 	  
+	  if (onglet === 'sommeil') dessinerSommeil();
 	  if (onglet === 'bilan') dessinerHistorique();
     }
 
@@ -159,6 +167,71 @@
       toggleEmotion(label);
       inp.value = "";
     }
+
+    // =========================================================
+    // SUIVI DU SOMMEIL
+    // =========================================================
+    function choisirSommeil(id) {
+      const d = getJourData(dateSelectionnee);
+      d.sommeilQualite = id;
+      if (!d.sommeilHeures) d.sommeilHeures = 7.5;
+      sauverDB();
+      dessinerSommeil();
+    }
+
+    function majSommeilHeures(val) {
+      const d = getJourData(dateSelectionnee);
+      d.sommeilHeures = parseFloat(val);
+      document.getElementById('val-heures').innerText = val + " h";
+      localStorage.setItem('meteo_int_db', JSON.stringify(db));
+      dessinerBilanSommeil();
+    }
+
+    function toggleFacteurSommeil(val) {
+      const d = getJourData(dateSelectionnee);
+      if (!Array.isArray(d.sommeilFacteurs)) d.sommeilFacteurs = [];
+      const idx = d.sommeilFacteurs.indexOf(val);
+      idx > -1 ? d.sommeilFacteurs.splice(idx, 1) : d.sommeilFacteurs.push(val);
+      sauverDB();
+      dessinerSommeil();
+    }
+
+    function dessinerSommeil() {
+      const d = getJourData(dateSelectionnee);
+      document.getElementById('sommeil-grid').innerHTML = QUALITES_SOMMEIL.map(q =>
+        `<button type="button" class="mood-btn ${d.sommeilQualite === q.id ? 'actif' : ''}" onclick="choisirSommeil('${q.id}')"><span>${q.emoji}</span>${q.label}</button>`
+      ).join('');
+
+      const h = d.sommeilHeures || 7.5;
+      document.getElementById('range-heures').value = h;
+      document.getElementById('val-heures').innerText = h + " h";
+
+      const actifs = d.sommeilFacteurs || [];
+      document.getElementById('liste-facteurs-sommeil').innerHTML = FACTEURS_SOMMEIL.map(f =>
+        `<span class="tag ${actifs.includes(f) ? 'actif' : ''}" onclick="toggleFacteurSommeil('${f.replace(/'/g, "\\'")}')">${f}</span>`
+      ).join('');
+
+      dessinerBilanSommeil();
+    }
+
+    function dessinerBilanSommeil() {
+      const nuits = Object.keys(db).sort().reverse()
+        .map(k => db[k])
+        .filter(d => d.sommeilQualite || d.sommeilHeures)
+        .slice(0, 7);
+
+      const el = document.getElementById('bilan-sommeil-7j');
+      if (!nuits.length) {
+        el.innerHTML = "Notez quelques nuits pour voir votre moyenne de sommeil.";
+        return;
+      }
+      const moyH = (nuits.reduce((s, d) => s + (d.sommeilHeures || 7.5), 0) / nuits.length).toFixed(1);
+      const nbRep = nuits.filter(d => d.sommeilQualite === 'reparateur').length;
+      el.innerHTML = `⏱️ <b>Durée moyenne :</b> ${moyH} h / nuit • 😴 <b>Nuits réparatrices :</b> ${nbRep} sur ${nuits.length}`;
+    }
+
+
+
 
     function getNotesListe(d, type) {
       if (Array.isArray(d[type])) return d[type];
@@ -394,6 +467,38 @@
           ${topAppuis.length ? `<div style="line-height:1.45;"><b>🌱 Vos meilleurs appuis :</b><br>${topAppuis.join(' • ')}</div>` : ''}
         `;
       }
+	  
+	        // Graphique visuel 7 derniers jours notés
+      const graphEl = document.getElementById('graphique-7j');
+      const septJours = toutesDates.slice(0, 7).reverse();
+      if (septJours.length < 2) {
+        graphEl.innerHTML = "Notez au moins 2 journées pour afficher le graphique.";
+      } else {
+        graphEl.innerHTML = `
+          <div class="chart-7j">
+            ${septJours.map(iso => {
+              const d = db[iso];
+              const hEn = Math.round(((d.energie || 3) / 5) * 80);
+              const hSt = Math.round(((d.stress || 2) / 5) * 80);
+              const jourCourt = new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+              return `
+                <div class="chart-col" title="${jourCourt} : Énergie ${d.energie}/5, Stress ${d.stress}/5">
+                  <div class="chart-bars">
+                    <div class="bar-energie" style="height:${hEn}px"></div>
+                    <div class="bar-stress" style="height:${hSt}px"></div>
+                  </div>
+                  <span class="chart-day">${jourCourt}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="chart-legend">
+            <span><i class="leg-dot" style="background:var(--theme)"></i>Énergie (/5)</span>
+            <span><i class="leg-dot" style="background:#e08e6d"></i>Stress (/5)</span>
+          </div>
+        `;
+      }
+
 
       // 2. Affichage des 20 dernières entrées du journal
       const datesTriees = toutesDates.slice(0, 20);

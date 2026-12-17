@@ -38,7 +38,8 @@
     <div class="nav-tabs">
       <button class="nav-tab actif" id="tab-journal" onclick="changerOnglet('journal')">🌤️ Aujourd'hui</button>
       <button class="nav-tab" id="tab-calme" onclick="changerOnglet('calme')">🫁 Espace Calme</button>
-      <button class="nav-tab" id="tab-bilan" onclick="changerOnglet('bilan')">📅 Historique</button>
+      <button class="nav-tab" id="tab-sommeil" onclick="changerOnglet('sommeil')">😴 Sommeil</button>
+	  <button class="nav-tab" id="tab-bilan" onclick="changerOnglet('bilan')">📅 Historique</button>
     </div>
 
     <!-- CALENDRIER PRINCIPAL (AVEC ÉMOJI MÉTÉO) -->
@@ -163,6 +164,33 @@
 
     </div>
 
+    <!-- ONGLET : SUIVI DU SOMMEIL -->
+    <div id="pane-sommeil" style="display:none;">
+      <div class="carte">
+        <h2>😴 Qualité de ma nuit</h2>
+        <p style="font-size:0.8rem; color:var(--texte-sec); margin:0 0 10px 0;">
+          Date sélectionnée sur le calendrier ci-dessus.
+        </p>
+        <div class="mood-grid" id="sommeil-grid"></div>
+
+        <div class="slider-row" style="margin-top:10px;">
+          <div class="slider-head"><span>⏳ Durée estimée</span><span id="val-heures">7.5 h</span></div>
+          <input type="range" id="range-heures" min="3" max="12" step="0.5" value="7.5" oninput="majSommeilHeures(this.value)">
+        </div>
+
+        <div style="font-size:0.82rem; font-weight:bold; margin: 10px 0 5px;">🌙 Facteurs de la nuit :</div>
+        <div class="tags" id="liste-facteurs-sommeil"></div>
+      </div>
+
+      <div class="carte">
+        <h2>📊 Repères sommeil (7 derniers jours)</h2>
+        <div id="bilan-sommeil-7j" style="font-size:0.85rem; color:var(--texte-sec);">
+          Notez quelques nuits pour voir votre moyenne de sommeil.
+        </div>
+      </div>
+    </div>
+
+
        <!-- ONGLET 3 : HISTORIQUE -->
     <div id="pane-bilan" style="display:none;">
 	      <div class="carte">
@@ -171,6 +199,14 @@
           Notes quelques journées pour voir apparaître tes repères.
         </div>
       </div>
+
+      <div class="carte">
+        <h2>📈 Énergie vs Stress (7 derniers jours notés)</h2>
+        <div id="graphique-7j" style="font-size:0.82rem; color:var(--texte-sec);">
+          Notez au moins 2 journées pour afficher le graphique.
+        </div>
+      </div>
+
 
       <div class="carte">
         <h2>📖 Entrées du journal</h2>
@@ -316,7 +352,7 @@
   </div>
 
 
- <script src="app.js?v=8"></script>
+ <script src="app.js?v=9"></script>
 
 </body>
 </html>

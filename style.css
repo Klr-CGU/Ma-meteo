@@ -170,3 +170,12 @@ body.dark .ancrage-item.fait { background: rgba(255, 255, 255, 0.08); }
 body.dark #page-securite > div:nth-of-type(1) { background: rgba(255, 255, 255, 0.08) !important; } 
 
 
+/* Graphique visuel 7 jours (Énergie vs Stress) */
+.chart-7j { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 120px; padding-top: 14px; border-bottom: 1px solid var(--bordure); }
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chart-bars { display: flex; align-items: flex-end; gap: 3px; height: 85px; }
+.bar-energie { width: 10px; background: var(--theme); border-radius: 4px 4px 0 0; transition: height 0.3s; }
+.bar-stress { width: 10px; background: #e08e6d; border-radius: 4px 4px 0 0; transition: height 0.3s; }
+.chart-day { font-size: 0.7rem; color: var(--texte-sec); font-weight: bold; }
+.chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.75rem; margin-top: 8px; color: var(--texte-sec); }
+.leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
