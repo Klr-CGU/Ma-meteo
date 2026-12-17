@@ -204,7 +204,7 @@
       rafraichirTout();
     }
 
-    f    function choisirMeteo(id) {
+    function choisirMeteo(id) {
       getJourData(dateSelectionnee).meteo = id;
       sauverDB();
       if (document.getElementById('select-cat-citation')?.value === 'mood') {
