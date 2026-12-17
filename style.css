@@ -179,3 +179,6 @@ body.dark #page-securite > div:nth-of-type(1) { background: rgba(255, 255, 255, 
 .chart-day { font-size: 0.7rem; color: var(--texte-sec); font-weight: bold; }
 .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.75rem; margin-top: 8px; color: var(--texte-sec); }
 .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+
+.carte-accueil-calme { background: var(--theme-clair); border-color: var(--theme); text-align: center; padding: 12px; }
+body.dark .carte-accueil-calme { background: rgba(255, 255, 255, 0.07); color: var(--texte); }
