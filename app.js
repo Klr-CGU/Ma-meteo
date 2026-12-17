@@ -1059,9 +1059,10 @@
 
     if (darkMode) { document.body.classList.add('dark'); document.getElementById('btn-dark').innerText = "☀️ Clair"; }
     if (accessMode) { document.body.classList.add('access'); document.getElementById('btn-access').innerText = "👁️ Standard"; }
-    afficherTitre();
-    appliquerTheme(themeActuel);
-    rafraichirTout();
+   afficherTitre();
+   appliquerTheme(themeActuel);
+   rafraichirTout();
+   tirerCitation();
 	
 	
     activerProtectionMemoire();
