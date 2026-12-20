@@ -6,7 +6,7 @@
   <meta name="theme-color" id="meta-theme-color" content="#7da88b">
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon2.png">
   <link rel="stylesheet" href="style.css?v=2">  
 </head>
 
@@ -165,7 +165,7 @@
           Pioche une idée simple quand le moral baisse ou que la tête déborde :
         </p>
         <div id="boite-douceur-resultat" style="background:var(--theme-clair); padding:12px; border-radius:10px; text-align:center; font-weight:bold; margin-bottom:10px; min-height:24px;">
-          Appuies ci-dessous pour tirer une idée réconfortante
+          Appuie ci-dessous pour tirer une idée réconfortante
         </div>
         <button type="button" class="btn-sec" style="width:100%; margin-bottom:12px;" onclick="piocherDouceur()">🎲 Piocher une idée douce</button>
 
@@ -179,7 +179,7 @@
 	        <div class="carte">
         <h2>🧭 Ancrage sensoriel (Méthode 5-4-3-2-1)</h2>
         <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 10px 0;">
-          En cas de trop-plein ou d'anxiété, coches chaque étape à ton rythme pour revenir au calme :
+          En cas de trop-plein ou d'anxiété, coche chaque étape à ton rythme pour revenir au calme :
         </p>
         <div id="ancrage-liste" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
         <button type="button" class="btn-sec" style="width:100%;" onclick="reinitialiserAncrage()">🔄 Réinitialiser l'exercice</button>
@@ -208,7 +208,7 @@
       <div class="carte">
         <h2>📊 Repères sommeil (7 derniers jours)</h2>
         <div id="bilan-sommeil-7j" style="font-size:0.85rem; color:var(--texte-sec);">
-          Notez quelques nuits pour voir votre moyenne de sommeil.
+          Note quelques nuits pour voir votre moyenne de sommeil.
         </div>
       </div>
     </div>
@@ -219,14 +219,14 @@
 	      <div class="carte">
         <h2>📊 Mes tendances douces (30 derniers jours)</h2>
         <div id="zone-tendances" style="font-size:0.85rem; color:var(--texte-sec);">
-          Notes quelques journées pour voir apparaître tes repères.
+          Note quelques journées pour voir apparaître tes repères.
         </div>
       </div>
 
       <div class="carte">
         <h2>📈 Énergie vs Stress (7 derniers jours notés)</h2>
         <div id="graphique-7j" style="font-size:0.82rem; color:var(--texte-sec);">
-          Notez au moins 2 journées pour afficher le graphique.
+          Note au moins 2 journées pour afficher le graphique.
         </div>
       </div>
 
@@ -234,7 +234,7 @@
       <div class="carte">
         <h2>📖 Entrées du journal</h2>
         <p style="font-size:0.8rem; color:var(--texte-sec); margin:0 0 10px 0;">
-          Appuies sur une entrée ou sur un jour du calendrier pour le relire ou le modifier.
+          Appuie sur une entrée ou sur un jour du calendrier pour le relire ou le modifier.
         </p>
         <div id="liste-historique-journal" style="color:var(--texte-sec); font-size:0.85rem;">Aucune entrée enregistrée.</div>
       </div>
@@ -309,7 +309,7 @@
   <div id="page-aide" class="carte" style="display:none;">
     <button type="button" class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour</button>
     <h2>🆘 Écoute & Soutien (France)</h2>
-    <p style="font-size:0.8rem; color:var(--texte-sec); margin-top:0;">Services officiels, anonymes et gratuits. Appuyez sur un bouton pour appeler directement.</p>
+    <p style="font-size:0.8rem; color:var(--texte-sec); margin-top:0;">Services officiels, anonymes et gratuits. Appuie sur un bouton pour appeler directement.</p>
 
     <div style="border-bottom:1px solid var(--bordure); padding:10px 0;">
       <div style="font-weight:bold; font-size:0.9rem;">🧠 Prévention suicide & Détresse (24h/24)</div>
@@ -339,7 +339,7 @@
       </div>
       <div style="font-size:0.84rem; font-weight:bold; margin-bottom:6px;">Icône :</div>
       <div id="grille-icones" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-bottom:12px;"></div>
-      <div style="font-size:0.84rem; font-weight:bold; margin-bottom:6px;">Votre prénom :</div>
+      <div style="font-size:0.84rem; font-weight:bold; margin-bottom:6px;">Ton prénom :</div>
       <input type="text" id="input-prenom-modal" placeholder="Entrez votre prénom..." style="width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--bordure); border-radius:8px; background:transparent; color:var(--texte); margin-bottom:12px;">
       <button type="button" class="btn-sec" style="width:100%; background:var(--theme); color:white;" onclick="sauverTitrePerso()">✅ Enregistrer</button>
     </div>
@@ -365,9 +365,8 @@
     <div class="carte" style="width:100%; max-width:340px; text-align:center; padding:20px;">
       <div style="font-size:2.2rem; margin-bottom:6px;">🔒</div>
       <h2 style="margin-bottom:6px;">Espace protégé</h2>
-      <p style="font-size:0.84rem; color:var(--texte-sec); margin:0 0 14px 0;">Entrez votre code PIN à 4 chiffres pour ouvrir votre journal :</p>
+      <p style="font-size:0.84rem; color:var(--texte-sec); margin:0 0 14px 0;">Entre ton code PIN à 4 chiffres pour ouvrir votre journal :</p>
       <input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="input-verif-pin" placeholder="••••" oninput="verifierPinSaisi(this.value)" style="width:100%; box-sizing:border-box; padding:10px; border:2px solid var(--theme); border-radius:10px; background:transparent; color:var(--texte); font-size:1.4rem; letter-spacing:8px; text-align:center; margin-bottom:8px;">
-      <div id="erreur-pin" style="color:#c97b84; font-size:0.82rem; min-height:18px; font-weight:bold;"></div>
       <div id="erreur-pin" style="color:#c97b84; font-size:0.82rem; min-height:18px; font-weight:bold; margin-bottom:8px;"></div>
       <button type="button" class="btn-icon" style="font-size:0.78rem;" onclick="recupererPinOublie()">❓ Code PIN oublié ?</button>
 
@@ -375,7 +374,7 @@
   </div>
 
 
- <script src="app.js?v=15"></script>
+ <script src="app.js?v=16"></script>
 
 </body>
 </html>

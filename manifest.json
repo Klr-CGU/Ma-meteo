@@ -1,12 +1,19 @@
 {
-  "name": "Météo Intérieure",
+  "name": "Ma météo",
   "short_name": "Ma météo",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#faf6ef",
+  "theme_color": "#7da88b",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "./icon2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

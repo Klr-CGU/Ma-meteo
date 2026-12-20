@@ -1,5 +1,12 @@
-const CACHE_NAME = 'meteo-interieure-v1';
-const FICHIERS = ['./', './index.html', '.style.css', '/app.js', './manifest.json', './icon.png'];
+const CACHE_NAME = 'ma-meteo-v2';
+const FICHIERS = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manifest.json',
+  './icon2.png'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FICHIERS)));
@@ -26,6 +33,6 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

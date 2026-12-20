@@ -137,14 +137,29 @@
       "🌿 Sérénité", "🙏 Gratitude", "🌟 Fierté", "😮‍💨 Soulagement", "💡 Inspiration", "💛 Tendresse",
       "🌫️ Nostalgie", "😤 Agacement", "🪫 Découragement", "🤯 Trop-plein", "😰 Inquiétude", "😶‍🌫️ Brouillard"
     ];
-    let customEmotions = JSON.parse(localStorage.getItem('meteo_int_emotions')) || DEFAULT_EMOTIONS;
 	const DEFAULT_DOUCEURS = ["Boire une boisson chaude lentement", "Écouter ma chanson réconfortante préférée", "M'enrouler dans un plaid 10 minutes", "Écrire 3 choses simples qui vont bien", "Ouvrir la fenêtre et respirer l'air frais", "Prendre une douche chaude apaisante", "Couper les notifications pendant 1 heure"];
     const ICONES_TITRE = ["🌿", "🌤️", "🪷", "🌊", "☀️", "🦋", "🌙", "🍵", "✨", "🕊️", "🌱", "💛"];
     const JOURS_SEM = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-    let db = JSON.parse(localStorage.getItem('meteo_int_db')) || {};
-    let customAppuis = JSON.parse(localStorage.getItem('meteo_int_appuis')) || DEFAULT_APPUIS;
-    let customDouceurs = JSON.parse(localStorage.getItem('meteo_int_douceurs')) || DEFAULT_DOUCEURS;
+    function lireJSONLocal(cle, defaut) {
+      try {
+        const brut = localStorage.getItem(cle);
+        return brut ? JSON.parse(brut) : defaut;
+      } catch {
+        return defaut;
+      }
+    }
+
+    function parseDateLocale(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    let db = lireJSONLocal('meteo_int_db', {});
+    let customEmotions = lireJSONLocal('meteo_int_emotions', DEFAULT_EMOTIONS);
+    let customAppuis = lireJSONLocal('meteo_int_appuis', DEFAULT_APPUIS);
+    let customDouceurs = lireJSONLocal('meteo_int_douceurs', DEFAULT_DOUCEURS);
+
     let themeActuel = parseInt(localStorage.getItem('meteo_int_theme')) || 0;
     let darkMode = localStorage.getItem('meteo_int_dark') === 'true';
     let accessMode = localStorage.getItem('meteo_int_access') === 'true';
@@ -457,11 +472,11 @@
     // ANCRAGE SENSORIEL 5-4-3-2-1
     // =========================================================
     const ETAPES_ANCRAGE = [
-      { num: "5", sens: "👁️", texte: "Nommes 5 choses que tu vois autour de toi" },
+      { num: "5", sens: "👁️", texte: "Nomme 5 choses que tu vois autour de toi" },
       { num: "4", sens: "✋", texte: "Repère 4 textures que tu peux toucher" },
-      { num: "3", sens: "👂", texte: "Écoutes 3 sons distincts proches ou lointains" },
-      { num: "2", sens: "👃", texte: "Identifies 2 odeurs dans l'air ou sur toi" },
-      { num: "1", sens: "👅", texte: "Prends conscience d'1 goût ou avales une gorgée d'eau" }
+      { num: "3", sens: "👂", texte: "Écoute 3 sons distincts proches ou lointains" },
+      { num: "2", sens: "👃", texte: "Identifie 2 odeurs dans l'air ou sur toi" },
+      { num: "1", sens: "👅", texte: "Prends conscience d'1 goût ou avale une gorgée d'eau" }
     ];
     let ancrageEtat = [false, false, false, false, false];
 
@@ -525,7 +540,13 @@
         const iso = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
         const data = db[iso];
         const mObj = data && data.meteo ? METEOS.find(m => m.id === data.meteo) : null;
-        const hasInfo = data && (mObj || (data.appuis && data.appuis.length) || data.bien || data.pese || data.libre);
+        const hasInfo = data && (
+          mObj ||
+          (data.appuis && data.appuis.length) ||
+          getNotesListe(data, 'bien').length ||
+          getNotesListe(data, 'pese').length ||
+          getNotesListe(data, 'libre').length
+        );
         const sel = iso === dateSelectionnee ? 'selected' : '';
         const auj = iso === aujourdhuiISO ? 'aujourdhui' : '';
         const moodIcon = mObj ? `<span style="font-size:0.78rem; line-height:1; margin-top:1px;">${mObj.emoji}</span>` : (hasInfo ? '<span style="font-size:0.55rem; line-height:1;">•</span>' : '');
@@ -583,7 +604,7 @@
         `;
       }
 	  
-	        // Graphique visuel 7 derniers jours notés
+	    // Graphique visuel 7 derniers jours notés
       const graphEl = document.getElementById('graphique-7j');
       const septJours = toutesDates.slice(0, 7).reverse();
       if (septJours.length < 2) {
@@ -595,7 +616,7 @@
               const d = db[iso];
               const hEn = Math.round(((d.energie || 3) / 5) * 80);
               const hSt = Math.round(((d.stress || 2) / 5) * 80);
-              const jourCourt = new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+              const jourCourt = parseDateLocale(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
               return `
                 <div class="chart-col" title="${jourCourt} : Énergie ${d.energie}/5, Stress ${d.stress}/5">
                   <div class="chart-bars">
@@ -626,7 +647,7 @@
       histEl.innerHTML = datesTriees.map(iso => {
         const d = db[iso];
         const mObj = METEOS.find(m => m.id === d.meteo);
-        const dateFr = new Date(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+        const dateFr = parseDateLocale(iso).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
         const bienTxt = getNotesListe(d, 'bien').join(' • ');
         const peseTxt = getNotesListe(d, 'pese').join(' • ');
         const libreTxt = getNotesListe(d, 'libre').join(' • ');
@@ -717,9 +738,9 @@
     // RAFRAÎCHISSEMENT GLOBAL & LECTURE VOCALE
     // =========================================================
 	
-    function rafraichirTout() {
+        function rafraichirTout() {
       document.getElementById('date-select').value = dateSelectionnee;
-	   dessinerCalendrierPrincipal();
+      dessinerCalendrierPrincipal();
       const d = getJourData(dateSelectionnee);
 
       document.getElementById('mood-grid').innerHTML = METEOS.map(m =>
@@ -730,19 +751,23 @@
       document.getElementById('val-energie').innerText = (d.energie || 3) + " / 5";
       document.getElementById('range-stress').value = d.stress || 2;
       document.getElementById('val-stress').innerText = (d.stress || 2) + " / 5";
+
+      const escAttr = s => s.replace(/"/g, '&quot;');
+      const escHtml = s => s.replace(/</g, '&lt;');
+
       document.getElementById('liste-emotions').innerHTML = customEmotions.map(em =>
-        `<span class="tag ${(d.emotions || []).includes(em) ? 'actif' : ''}" onclick="toggleEmotion('${em.replace(/'/g, "\\'")}')">${em}</span>`
+        `<span class="tag ${(d.emotions || []).includes(em) ? 'actif' : ''}" data-val="${escAttr(em)}" onclick="toggleEmotion(this.dataset.val)">${escHtml(em)}</span>`
       ).join('');
 
       document.getElementById('liste-appuis').innerHTML = customAppuis.map(a =>
-        `<span class="tag ${(d.appuis || []).includes(a) ? 'actif' : ''}" onclick="toggleAppui('${a.replace(/'/g, "\\'")}')">${a}</span>`
+        `<span class="tag ${(d.appuis || []).includes(a) ? 'actif' : ''}" data-val="${escAttr(a)}" onclick="toggleAppui(this.dataset.val)">${escHtml(a)}</span>`
       ).join('');
 
-            ['bien', 'pese', 'libre'].forEach(type => {
+      ['bien', 'pese', 'libre'].forEach(type => {
         const liste = getNotesListe(d, type);
         document.getElementById('liste-' + type).innerHTML = liste.map((txt, idx) => `
           <div class="note-item">
-            <span>${txt.replace(/</g, '&lt;')}</span>
+            <span>${escHtml(txt)}</span>
             <div class="note-actions">
               <button type="button" class="mini-icon-btn" onclick="modifierNote('${type}', ${idx})" title="Modifier">✏️</button>
               <button type="button" class="mini-icon-btn" onclick="supprimerNote('${type}', ${idx})" title="Supprimer">✕</button>
@@ -751,13 +776,13 @@
         `).join('');
       });
 
-
       document.getElementById('liste-douceurs').innerHTML = customDouceurs.map(x =>
-        `<span class="tag" onclick="document.getElementById('boite-douceur-resultat').innerText='💛 ' + this.innerText">💛 ${x}</span>`
+        `<span class="tag" onclick="document.getElementById('boite-douceur-resultat').innerText=this.innerText">💛 ${escHtml(x)}</span>`
       ).join('');
-	  
-	  dessinerAncrage();
+
+      dessinerAncrage();
     }
+
 
     function stopperLectureVocale() {
       window.speechSynthesis.cancel();
@@ -765,7 +790,7 @@
       document.getElementById('btn-vocal-stop').style.display = "none";
     }
 
-    function gererLectureVocale() {
+        function gererLectureVocale() {
       if (!('speechSynthesis' in window)) return alert("Lecture vocale non supportée.");
       const synth = window.speechSynthesis;
       const btn = document.getElementById('btn-vocal');
@@ -775,14 +800,19 @@
 
       const d = getJourData(dateSelectionnee);
       const mObj = METEOS.find(m => m.id === d.meteo);
-      const dateFr = new Date(dateSelectionnee).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const dateFr = parseDateLocale(dateSelectionnee).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
       let texte = `Bilan du ${dateFr}. `;
       if (mObj) texte += `Météo intérieure : ${mObj.label}. `;
       texte += `Énergie ${d.energie} sur 5, charge mentale ${d.stress} sur 5. `;
       if (d.appuis && d.appuis.length) texte += `Petits appuis : ${d.appuis.map(a => a.replace(/[^\w\sÀ-ÿ'-]/g, '').trim()).join(', ')}. `;
-      if (d.bien) texte += `Ce qui a fait du bien : ${d.bien}. `;
-      if (d.pese) texte += `Ce qui a pesé : ${d.pese}. `;
-      if (d.libre) texte += `Note libre : ${d.libre}. `;
+
+      const bienTxt = getNotesListe(d, 'bien').join('. ');
+      const peseTxt = getNotesListe(d, 'pese').join('. ');
+      const libreTxt = getNotesListe(d, 'libre').join('. ');
+
+      if (bienTxt) texte += `Ce qui a fait du bien : ${bienTxt}. `;
+      if (peseTxt) texte += `Ce qui a pesé : ${peseTxt}. `;
+      if (libreTxt) texte += `Note libre : ${libreTxt}. `;
 
       const enonce = new SpeechSynthesisUtterance(texte);
       enonce.lang = 'fr-FR';
@@ -793,6 +823,7 @@
       btnStop.style.display = "inline-block";
       synth.speak(enonce);
     }
+
 
     // =========================================================
     // MENU, PERSONNALISATION, SAUVEGARDE & POP-UPS CONFIRMATION
@@ -843,12 +874,14 @@
         version: 1,
         dateExport: new Date().toISOString(),
         journal: db,
+        customEmotions,
         customAppuis,
         customDouceurs,
         prenom,
         iconeTitre
       }, null, 2);
     }
+
 
     let actionExportEnAttente = null;
 
@@ -903,22 +936,33 @@
       a.click();
     }
 
-    function exporterCSV() {
+        function exporterCSV() {
       const dates = Object.keys(db).sort();
       if (!dates.length) return alert("Aucune entrée à exporter.");
-      const entetes = ["Date", "Météo", "Énergie (/5)", "Stress (/5)", "Petits appuis", "Ce qui a fait du bien", "Ce qui a pesé", "Note libre"];
+      const entetes = ["Date", "Météo", "Énergie (/5)", "Stress (/5)", "Émotions", "Petits appuis", "Ce qui a fait du bien", "Ce qui a pesé", "Note libre"];
       const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const lignes = dates.map(iso => {
         const j = db[iso];
         const mObj = METEOS.find(m => m.id === j.meteo);
-        return [iso, mObj ? mObj.label : '', j.energie || '', j.stress || '', (j.appuis || []).join(', '), j.bien || '', j.pese || '', j.libre || ''].map(esc).join(';');
+        return [
+          iso,
+          mObj ? mObj.label : '',
+          j.energie || '',
+          j.stress || '',
+          (j.emotions || []).join(', '),
+          (j.appuis || []).join(', '),
+          getNotesListe(j, 'bien').join(' | '),
+          getNotesListe(j, 'pese').join(' | '),
+          getNotesListe(j, 'libre').join(' | ')
+        ].map(esc).join(';');
       });
       const csv = '\uFEFF' + [entetes.join(';'), ...lignes].join('\r\n');
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `meteo_interieure_${formatDateISO(new Date())}.csv`;
+      a.download = `ma_meteo_${formatDateISO(new Date())}.csv`;
       a.click();
     }
+
 
     async function partagerFichierMobile() {
       const fichier = new File([genererSauvegardeJSON()], "meteo_interieure_sauvegarde.json", { type: "application/json" });
@@ -940,8 +984,9 @@
       r.onload = ev => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (data && data.journal) {
+                   if (data && data.journal) {
             db = data.journal;
+            if (Array.isArray(data.customEmotions)) { customEmotions = data.customEmotions; localStorage.setItem('meteo_int_emotions', JSON.stringify(customEmotions)); }
             if (Array.isArray(data.customAppuis)) { customAppuis = data.customAppuis; localStorage.setItem('meteo_int_appuis', JSON.stringify(customAppuis)); }
             if (Array.isArray(data.customDouceurs)) { customDouceurs = data.customDouceurs; localStorage.setItem('meteo_int_douceurs', JSON.stringify(customDouceurs)); }
             if (data.prenom !== undefined) { prenom = data.prenom; localStorage.setItem('meteo_int_prenom', prenom); }
@@ -1081,12 +1126,26 @@
       if (el) el.innerText = ok ? "🔒 Verrouillée (protégée contre le nettoyage auto)" : "🔓 Standard (pensez à exporter régulièrement)";
     }
 
-    if (darkMode) { document.body.classList.add('dark'); document.getElementById('btn-dark').innerText = "☀️ Clair"; }
-    if (accessMode) { document.body.classList.add('access'); document.getElementById('btn-access').innerText = "👁️ Standard"; }
-   afficherTitre();
-   appliquerTheme(themeActuel);
-   rafraichirTout();
-   tirerCitation();
+        if (darkMode) {
+      document.body.classList.add('dark');
+      document.getElementById('btn-dark').innerText = "☀️ Clair";
+    } else if (accessMode) {
+      document.body.classList.add('access');
+      document.getElementById('btn-access').innerText = "👁️ Standard";
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('menu-profil-dropdown');
+      if (menu && menu.style.display === 'block' && !e.target.closest('.top-bar')) {
+        menu.style.display = 'none';
+      }
+    });
+
+    afficherTitre();
+    appliquerTheme(themeActuel);
+    rafraichirTout();
+    tirerCitation();
+
 	
 	
     activerProtectionMemoire();
