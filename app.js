@@ -1,14 +1,17 @@
 
-    const THEMES = [
-      { nom: "Vert sauge", p: "#7da88b", c: "#eef5f0", f: "#f7fbf8" },
-      { nom: "Bleu serein", p: "#6ba3be", c: "#ebf4f8", f: "#f6fbfe" },
-      { nom: "Violet lavande", p: "#9d81ba", c: "#f3eef8", f: "#faf7fc" },
-      { nom: "Rose poudré", p: "#d88c9a", c: "#fbeff1", f: "#fff8f9" },
-      { nom: "Ocre doux", p: "#d4a338", c: "#fdf6e2", f: "#fffdf5" },
-      { nom: "Terracotta", p: "#e08e6d", c: "#fcf0eb", f: "#fff9f6" },
-      { nom: "Vert forêt", p: "#4e7a62", c: "#e6efe9", f: "#f4f9f6" },
-      { nom: "Bleu nuit doux", p: "#546e8a", c: "#eaeff4", f: "#f5f8fb" }
+        const THEMES = [
+      { nom: "Rose poudré", p: "#d89aa6", c: "#fbf0f2", f: "#fff9fa" },
+      { nom: "Terracotta doux", p: "#dc9b82", c: "#fcf1ed", f: "#fffaf8" },
+      { nom: "Ocre miel", p: "#d6b06b", c: "#fdf7eb", f: "#fffdf8" },
+      { nom: "Vert sauge", p: "#88ad94", c: "#eef5f0", f: "#f8fbf9" },
+      { nom: "Vert d'eau", p: "#7eb5b0", c: "#ebf5f4", f: "#f6fbfb" },
+      { nom: "Bleu brume", p: "#83acc2", c: "#edf4f8", f: "#f7fbfd" },
+      { nom: "Bleu ardoise", p: "#7d92b2", c: "#edf1f7", f: "#f7f9fc" },
+      { nom: "Violet lavande", p: "#a391bf", c: "#f3f0f8", f: "#faf8fc" },
+      { nom: "Gris souris", p: "#969b9e", c: "#f0f1f2", f: "#f9fafa" },
+      { nom: "Marron glacé clair", p: "#b39988", c: "#f6f1ee", f: "#fcfaf8" }
     ];
+
 
     const METEOS = [
       { id: "rayonnante", emoji: "☀️", label: "Rayonnante" },
