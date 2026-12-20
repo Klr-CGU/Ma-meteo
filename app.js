@@ -73,7 +73,7 @@
       { cat: "motivation", texte: "Le bonheur ne se trouve pas dans la destination, mais dans le voyage.", auteur: "Gurren Lagann" },
       { cat: "motivation", texte: "Le courage est de continuer à se battre, même quand tout semble perdu.", auteur: "Berserk" },
       { cat: "motivation", texte: "Levez-vous et avancez, vous avez les jambes pour le faire.", auteur: "Edward Elric - Fullmetal Alchemist" },
-      { cat: "motivation", texte: "Les gens ne cesseront jamais d'avoir des rêves !", auteur: "Barbe Noir - One Piece" },
+      { cat: "motivation", texte: "Les gens ne cesseront jamais d'avoir des rêves !", auteur: "Barbe Noire - One Piece" },
       { cat: "motivation", texte: "Aujourd'hui, je ne veux plus qu'une chose. Je veux avoir le courage d'affronter le monde une nouvelle fois.", auteur: "Nana" },
  
       // --- PAROLES DE FEMMES ---
@@ -124,7 +124,7 @@
       { cat: "recul", texte: "Si le problème a une solution il ne sert à rien de s'inquiéter, mais s'il n'y a pas de solution, s'inquiéter ne changera rien.", auteur: "Bouddha" },
       { cat: "recul", texte: "Si tu avances, tu meurs. Si tu recules, tu meurs. Alors pourquoi reculer ?", auteur: "Proverbe africain" },
       { cat: "recul", texte: "Pour aller de l'avant, il faut prendre du recul. Car prendre du recul, c'est prendre de l'élan.", auteur: "MC Solaar — Le Bien, le mal" },
-      { cat: "recul", texte: "Si le mal brille dans toute sa splendeur C'est devant le pire que le bien prend toute sa valeur.", auteur: "Oxmo Puccino - Un flingue et des roses" },
+      { cat: "recul", texte: "Si le mal brille dans toute sa splendeur, c'est devant le pire que le bien prend toute sa valeur.", auteur: "Oxmo Puccino - Un flingue et des roses" },
       { cat: "recul", texte: "Certaines personnes rendent ta vie meilleure en faisant partie de celle-ci, alors que d'autres la rendent meilleure en la quittant.", auteur: "Wiz Khalifa" },
       { cat: "recul", texte: "Parfois, une perte est la meilleure chose qui puisse arriver. Cela vous apprend ce que vous auriez dû faire la prochaine fois.", auteur: "Snoop Dogg" },
       { cat: "recul", texte: "Nos erreurs sont ce qui nous construit.", auteur: "L'Attaque des Titans" },
