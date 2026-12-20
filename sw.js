@@ -1,11 +1,12 @@
-const CACHE_NAME = 'ma-meteo-v2';
+const CACHE_NAME = 'ma-meteo-v3';
 const FICHIERS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
-  './icon2.png'
+  './icon2.png',
+  './foret.jpg'
 ];
 
 self.addEventListener('install', (e) => {

@@ -194,3 +194,69 @@ body.dark .carte-accueil-calme { background: rgba(255, 255, 255, 0.07); color: v
 .citation-compacte.etendue { -webkit-line-clamp: unset; display: block; }
 body.dark .citation-compacte { background: rgba(255, 255, 255, 0.07); color: var(--texte); }
 
+
+/* =========================================================
+   ÉCRAN DE DÉMARRAGE (SPLASH SCREEN)
+   ========================================================= */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3000; /* Passe même au-dessus de l'écran PIN pendant 1,5s */
+  background: url('foret.jpg') center center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+/* Filtre coloré dynamique lié à la puce de thème */
+.splash-filtre {
+  position: absolute;
+  inset: 0;
+  background-color: var(--theme, #7da88b);
+  opacity: 0.72; /* Ajuste entre 0.55 (forêt très visible) et 0.85 (couleur plus marquée) */
+  mix-blend-mode: multiply; /* Fusionne harmonieusement la couleur avec les arbres */
+}
+
+/* Assombrit légèrement en mode sombre */
+body.dark .splash-filtre {
+  opacity: 0.85;
+}
+
+.splash-contenu {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: splashApparition 0.7s ease-out;
+}
+
+.splash-logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 26px; /* Coins arrondis façon icône mobile */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  object-fit: cover;
+}
+
+.splash-titre {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Classe ajoutée par JS pour faire disparaître l'écran en douceur */
+#splash-screen.cache {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes splashApparition {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
