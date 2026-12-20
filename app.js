@@ -28,7 +28,7 @@
 
     // =========================================================
     // TA BIBLIOTHÈQUE DE CITATIONS (MODIFIABLE LIBREMENT)
-    // Catégories possibles : 'reconfort', 'motivation', 'calme', 'recul'
+    // Catégories possibles : 'reconfort', 'motivation', 'calme', 'recul', 'femmes'
     // =========================================================
       const BIBLIOTHEQUE_CITATIONS = [
       // --- RÉCONFORT ---
@@ -40,6 +40,16 @@
       { cat: "reconfort", texte: "Le courage n’a pas besoin d’être rappelé, car il n’est jamais oublié.", auteur: "Legend of Zelda: Breath of the Wild" },
       { cat: "reconfort", texte: "Un jour la mer aura emporté tout le sable. Les océans s'assècheront, et le soleil s'éteindra. Mais quand ce jour viendra, je t'aimerai encore. Mon amour sera éternel.", auteur: "Les frères Scott" },
       { cat: "reconfort", texte: "La vie n'a pas à être parfaite pour être merveilleuse.", auteur: "Jay-Z" },
+      { cat: "reconfort", texte: "Il n'y a que deux façons de vivre sa vie; penser que rien n'est un miracle, ou penser que tout est un miracle.", auteur: "Albert Einstein" },
+      { cat: "reconfort", texte: "On ne peut pas changer son destin. Cependant, on peut l'affronter.", auteur: "Salut-sama - Princesse Mononoké" },
+      { cat: "reconfort", texte: "Parfois, il faut un peu de rêverie pour continuer à vivre.", auteur: "Misato Katsuragi - Neon Genesis Evangelion" },
+      { cat: "reconfort", texte: "Se pardonner et s'accepter tel que l'on est, voilà ce que signifie être fort.", auteur: "Masashi Kishimoto - Naruto" },
+      { cat: "reconfort", texte: "Plus l'obscurité est profonde, plus la lumière brille !", auteur: "Kohei Horikoshi - My Hero Academia" },
+      { cat: "reconfort", texte: "Quoiqu'il arrive, ne perdez jamais espoir face aux adversités du monde qui vous entoure ! Soyez assez forts pour pouvoir rire de tout, ne vous préoccupez pas du regard des autres.", auteur: "Belmer - One Piece" },
+      { cat: "reconfort", texte: "Il y a toujours une lueur d'espoir, même au milieu du désespoir le plus total.", auteur: "Tokyo Ghoul" },
+      { cat: "reconfort", texte: "On peut mourir à tout moment, mais vivre demande du courage.", auteur: "Kenshi Himura - Rurouni Kenshin" },
+      { cat: "reconfort", texte: "Si c'est le pire jour de votre vie, sachez que demain sera meilleur.", auteur: "Marco Ikusaba - Mirai Nikki" },
+
 
       // --- MOTIVATION ---
       { cat: "motivation", texte: "Un voyage de mille lieues commence toujours par un premier pas.", auteur: "Lao Tseu" },
@@ -53,7 +63,16 @@
       { cat: "motivation", texte: "Nous devons accepter les choses comme elles sont, pas comme nous voudrions qu'elles soient.", auteur: "Renoir, Expédition 33" },
       { cat: "motivation", texte: "L'exception confirme l'aigle, alors j'ai pris mon envol.", auteur: "Oxmo Puccino" },
       { cat: "motivation", texte: "On a traité de rêveurs et d'utopistes tous ceux qui, dans l'histoire, ont fait bouger les choses.", auteur: "Abd al Malik" },
-
+      { cat: "motivation", texte: "Si vous ne prenez pas de risques, vous ne pouvez pas créer d'avenir.", auteur: "Monkey D. Luffy - One Piece" },
+      { cat: "motivation", texte: "La confiance en soi est la clé du succès.", auteur: "Assassination Classroom" },
+      { cat: "motivation", texte: "Parfois, il suffit d'un sourire pour changer le monde.", auteur: "Kuroko's Basketball" },
+      { cat: "motivation", texte: "Quand on arrête de croire en soi, on cesse d'exister.", auteur: "Soul Eater" },
+      { cat: "motivation", texte: "Le bonheur ne se trouve pas dans la destination, mais dans le voyage.", auteur: "Gurren Lagann" },
+      { cat: "motivation", texte: "Le courage est de continuer à se battre, même quand tout semble perdu.", auteur: "Berserk" },
+      { cat: "motivation", texte: "Levez-vous et avancez, vous avez les jambes pour le faire.", auteur: "Edward Elric - Fullmetal Alchemist" },
+      { cat: "motivation", texte: "Les gens ne cesseront jamais d'avoir des rêves !", auteur: "Barbe Noir - One Piece" },
+      { cat: "motivation", texte: "Aujourd'hui, je ne veux plus qu'une chose. Je veux avoir le courage d'affronter le monde une nouvelle fois.", auteur: "Nana" },
+ 
       // --- PAROLES DE FEMMES ---
       { cat: "femmes", texte: "On ne naît pas femme : on le devient.", auteur: "Simone de Beauvoir" },
       { cat: "femmes", texte: "Dans la vie, rien n'est à craindre, tout est à comprendre.", auteur: "Marie Curie" },
@@ -71,6 +90,7 @@
       { cat: "femmes", texte: "Je suis persuadée que les rêves d’aujourd’hui seront les réalités de demain.", auteur: "Malala Yousafzai" },
       { cat: "femmes", texte: "Ne vous résignez jamais.", auteur: "Gisèle Halimi" },
       { cat: "femmes", texte: "Vous ne devez jamais avoir peur de ce que vous faites, quand vous faites ce qui est juste.", auteur: "Rosa Parks" },
+      { cat: "femmes", texte: "Tohru, il faut \"croire\", car douter, ça, c'est à la portée de n'importe qui ! C'est très facile ! Je voudrais que tu deviennes quelqu'un qui est capable de \"croire\". Si tu y parviens, tu pourras aider n'importe qui !", auteur: "Fruits Basket" },
 
       // --- APAISEMENT / CALME ---
       { cat: "calme", texte: "La paix vient de l'intérieur. Ne la cherchez pas à l'extérieur.", auteur: "Bouddha" },
@@ -103,7 +123,11 @@
       { cat: "recul", texte: "Pour aller de l'avant, il faut prendre du recul. Car prendre du recul, c'est prendre de l'élan.", auteur: "MC Solaar — Le Bien, le mal" },
       { cat: "recul", texte: "Si le mal brille dans toute sa splendeur C'est devant le pire que le bien prend toute sa valeur.", auteur: "Oxmo Puccino - Un flingue et des roses" },
       { cat: "recul", texte: "Certaines personnes rendent ta vie meilleure en faisant partie de celle-ci, alors que d'autres la rendent meilleure en la quittant.", auteur: "Wiz Khalifa" },
-      { cat: "recul", texte: "Parfois, une perte est la meilleure chose qui puisse arriver. Cela vous apprend ce que vous auriez dû faire la prochaine fois.", auteur: "Snoop Dogg" }
+      { cat: "recul", texte: "Parfois, une perte est la meilleure chose qui puisse arriver. Cela vous apprend ce que vous auriez dû faire la prochaine fois.", auteur: "Snoop Dogg" },
+      { cat: "recul", texte: "Nos erreurs sont ce qui nous construit.", auteur: "L'Attaque des Titans" },
+      { cat: "recul", texte: "Si vous n'avez pas de bons souvenirs, il n'est jamais trop tard pour commencer à les créer.", auteur: "Dr. Tenma - Monster" },
+      { cat: "recul", texte: "Si vous ne pouvez pas faire quelque chose, ne le faites pas, concentrez-vous sur ce que vous pouvez faire.", auteur: "Shiroe - Log Horizon" },
+      { cat: "recul", texte: "Les humains ne peuvent pas vivre sans souvenirs... Mais ils ne peuvent pas non plus vivre uniquement avec des souvenirs.", auteur: "Michiru - AIR" },
     ];
 
 
