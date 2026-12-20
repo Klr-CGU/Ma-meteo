@@ -1146,7 +1146,15 @@
     rafraichirTout();
     tirerCitation();
 
-	
+	    // Fermeture douce de l'écran de démarrage
+    setTimeout(() => {
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        splash.classList.add('cache');
+        setTimeout(() => splash.remove(), 650); // Nettoie le DOM après le fondu
+      }
+    }, 1600);
+
 	
     activerProtectionMemoire();
 
