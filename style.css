@@ -1,4 +1,4 @@
-* { -webkit-tap-highlight-color: transparent; } 
+    * { -webkit-tap-highlight-color: transparent; }
 
     :root {
       --theme: #7da88b; --theme-clair: #eef5f0; --theme-fond: #f7fbf8;
@@ -18,8 +18,37 @@
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 460px; margin: 0 auto; padding: 12px;
-      background: var(--theme-fond); color: var(--texte); transition: background 0.3s;
+      background-color: var(--theme-fond); color: var(--texte);
+      position: relative; min-height: 100vh;
     }
+
+    /* Image de forêt fixe en arrière-plan permanent */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url('foret.jpg') center center / cover no-repeat;
+    }
+
+    /* Voile coloré translucide qui s'adapte automatiquement à la puce de thème */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-color: var(--theme-fond);
+      opacity: 0.84;
+      transition: background-color 0.3s ease;
+    }
+    body.dark::after {
+      background-color: var(--theme-fond);
+      opacity: 0.88;
+    }
+    body.access::before {
+      display: none;
+    }
+
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 4px 0 10px; position: relative; }
     h1 { color: var(--theme); font-size: 1.22rem; margin: 0; cursor: pointer; }
     h2 { font-size: 1.02rem; margin: 0 0 10px 0; color: var(--theme); }
@@ -28,9 +57,14 @@
       padding: 6px 10px; border-radius: 20px; cursor: pointer; font-size: 0.82rem;
     }
     .carte {
-      background: var(--carte-bg); padding: 14px; border-radius: 14px;
+      background: color-mix(in srgb, var(--carte-bg) 90%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 14px; border-radius: 14px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 12px; border: 1px solid var(--bordure);
     }
+
+
     .palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 12px; }
     .pastille-theme {
       width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
