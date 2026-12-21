@@ -1253,6 +1253,36 @@
       exporterJSON();
     }
 
+    function marquerExportEffectue() {
+      localStorage.setItem('meteo_int_dernier_export', String(Date.now()));
+      const bandeau = document.getElementById('bandeau-rappel-sauvegarde');
+      if (bandeau) bandeau.style.display = 'none';
+    }
+
+    function reporterRappelSauvegarde() {
+      const dans15Jours = Date.now() - (15 * 24 * 60 * 60 * 1000);
+      localStorage.setItem('meteo_int_dernier_export', String(dans15Jours));
+      const bandeau = document.getElementById('bandeau-rappel-sauvegarde');
+      if (bandeau) bandeau.style.display = 'none';
+    }
+
+    function verifierRappelSauvegarde() {
+      const bandeau = document.getElementById('bandeau-rappel-sauvegarde');
+      if (!bandeau) return;
+      const nbJours = Object.keys(db).length;
+      if (nbJours < 15) return;
+
+      const dernier = parseInt(localStorage.getItem('meteo_int_dernier_export') || '0', 10);
+      const trenteJoursMs = 30 * 24 * 60 * 60 * 1000;
+      if (Date.now() - dernier > trenteJoursMs) {
+        const spanNb = document.getElementById('nb-jours-rappel');
+        if (spanNb) spanNb.innerText = nbJours;
+        bandeau.style.display = 'block';
+      }
+    }
+
+
+
     function importerDonnees(e) {
       const f = e.target.files[0];
       if (!f) return;
