@@ -206,6 +206,14 @@
         `<span class="pastille-theme ${i === idx ? 'actif' : ''}" style="background:${th.p}" title="${th.nom}" onclick="appliquerTheme(${i})"></span>`
       ).join('');
     }
+	
+	function togglePaletteCouleurs() {
+      const pal = document.getElementById('palette-themes');
+      if (!pal) return;
+      const estVisible = pal.style.display === 'flex';
+      pal.style.display = estVisible ? 'none' : 'flex';
+    }
+
 
     const ICO_LUNE = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
     const ICO_SOLEIL = `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
@@ -642,11 +650,25 @@
     }
 
 
-       // =========================================================
+    
+    // =========================================================
     // CALENDRIER PRINCIPAL & HISTORIQUE DU JOURNAL
     // =========================================================
+    let calendrierEtendu = false;
+
+    function toggleCalendrierMode() {
+      calendrierEtendu = !calendrierEtendu;
+      const btn = document.getElementById('btn-toggle-cal');
+      if (btn) btn.innerText = calendrierEtendu ? 'Semaine ▴' : 'Mois ▾';
+      dessinerCalendrierPrincipal();
+    }
+
     function changerMoisCal(delta) {
-      dateBilan.setMonth(dateBilan.getMonth() + delta);
+      if (calendrierEtendu) {
+        dateBilan.setMonth(dateBilan.getMonth() + delta);
+      } else {
+        dateBilan.setDate(dateBilan.getDate() + (delta * 7));
+      }
       dessinerCalendrierPrincipal();
     }
 
@@ -658,6 +680,7 @@
 
     function selectionnerJourCal(iso) {
       dateSelectionnee = iso;
+      dateBilan = parseDateLocale(iso);
       if (document.getElementById('pane-calme').style.display !== 'none') {
         changerOnglet('journal');
       }
@@ -665,19 +688,11 @@
     }
 
     function dessinerCalendrierPrincipal() {
-      const annee = dateBilan.getFullYear(), mois = dateBilan.getMonth();
       const nomsMois = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
-      document.getElementById('mois-cal-titre').innerText = `${nomsMois[mois]} ${annee}`;
       document.getElementById('cal-main-noms').innerHTML = JOURS_SEM.map(j => `<div class="cal-jour-nom">${j}</div>`).join('');
-
-      const premierJour = new Date(annee, mois, 1).getDay();
-      const decalage = premierJour === 0 ? 6 : premierJour - 1;
-      const nbJours = new Date(annee, mois + 1, 0).getDate();
       const aujourdhuiISO = formatDateISO(new Date());
-      let html = "<div></div>".repeat(decalage);
 
-      for (let j = 1; j <= nbJours; j++) {
-        const iso = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
+      const creerCaseHtml = (iso, numJour, estHorsMois = false) => {
         const data = db[iso];
         const mObj = data && data.meteo ? METEOS.find(m => m.id === data.meteo) : null;
         const hasInfo = data && (
@@ -689,14 +704,50 @@
         );
         const sel = iso === dateSelectionnee ? 'selected' : '';
         const auj = iso === aujourdhuiISO ? 'aujourdhui' : '';
+        const op = estHorsMois ? 'opacity:0.45;' : '';
         const moodIcon = mObj ? `<span style="font-size:0.78rem; line-height:1; margin-top:1px;">${mObj.emoji}</span>` : (hasInfo ? '<span style="font-size:0.55rem; line-height:1;">•</span>' : '');
-        html += `<div class="cal-case ${hasInfo ? 'has-data' : ''} ${sel} ${auj}" onclick="selectionnerJourCal('${iso}')">
-          <span>${j}</span>
+        return `<div class="cal-case ${hasInfo ? 'has-data' : ''} ${sel} ${auj}" style="${op}" onclick="selectionnerJourCal('${iso}')">
+          <span>${numJour}</span>
           ${moodIcon}
         </div>`;
+      };
+
+      if (!calendrierEtendu) {
+        const ref = new Date(dateBilan.getFullYear(), dateBilan.getMonth(), dateBilan.getDate());
+        const jourSem = ref.getDay();
+        const diffLundi = jourSem === 0 ? -6 : 1 - jourSem;
+        const lundi = new Date(ref);
+        lundi.setDate(ref.getDate() + diffLundi);
+
+        document.getElementById('mois-cal-titre').innerText = `${nomsMois[ref.getMonth()]} ${ref.getFullYear()}`;
+        let html = "";
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(lundi);
+          cur.setDate(lundi.getDate() + i);
+          html += creerCaseHtml(formatDateISO(cur), cur.getDate(), cur.getMonth() !== ref.getMonth());
+        }
+        document.getElementById('cal-main-grille').innerHTML = html;
+        return;
+      }
+
+      const annee = dateBilan.getFullYear(), mois = dateBilan.getMonth();
+      document.getElementById('mois-cal-titre').innerText = `${nomsMois[mois]} ${annee}`;
+      const premierJour = new Date(annee, mois, 1).getDay();
+      const decalage = premierJour === 0 ? 6 : premierJour - 1;
+      const nbJours = new Date(annee, mois + 1, 0).getDate();
+      let html = "<div></div>".repeat(decalage);
+
+      for (let j = 1; j <= nbJours; j++) {
+        const iso = `${annee}-${String(mois + 1).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
+        html += creerCaseHtml(iso, j, false);
       }
       document.getElementById('cal-main-grille').innerHTML = html;
     }
+
+    
+	
+	
+	
 
     function dessinerHistorique() {
       const toutesDates = Object.keys(db).filter(k => {
@@ -1157,9 +1208,10 @@
       a.href = URL.createObjectURL(new Blob([genererSauvegardeJSON()], { type: "application/json" }));
       a.download = `meteo_interieure_${formatDateISO(new Date())}.json`;
       a.click();
+	  marquerExportEffectue();
     }
 
-        function exporterCSV() {
+    function exporterCSV() {
       const dates = Object.keys(db).sort();
       if (!dates.length) return alert("Aucune entrée à exporter.");
       const entetes = ["Date", "Météo", "Énergie (/5)", "Stress (/5)", "Émotions", "Petits appuis", "Ce qui a fait du bien", "Ce qui a pesé", "Note libre"];
@@ -1192,7 +1244,8 @@
       if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
         try {
           await navigator.share({ files: [fichier], title: "Sauvegarde Météo Intérieure" });
-          return;
+          marquerExportEffectue();
+		  return;
         } catch (err) {
           if (err.name === 'AbortError') return;
         }
@@ -1369,6 +1422,7 @@
     appliquerTheme(themeActuel);
     rafraichirTout();
     tirerCitation();
+	verifierRappelSauvegarde();
 
 	    // Fermeture douce de l'écran de démarrage
     setTimeout(() => {

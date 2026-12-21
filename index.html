@@ -7,7 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon2.png">
-  <link rel="stylesheet" href="style.css?v=9">  
+  <link rel="stylesheet" href="style.css?v=10">  
 </head>
 
 <body>
@@ -52,10 +52,11 @@
     <div style="display:flex; justify-content:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
       <button type="button" class="btn-icon" id="btn-vocal" onclick="gererLectureVocale()"><svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Écouter</button>
       <button type="button" class="btn-icon" id="btn-vocal-stop" onclick="stopperLectureVocale()" style="display:none;"><svg class="ico" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></svg></button>
+      <button type="button" class="btn-icon" id="btn-couleurs" onclick="togglePaletteCouleurs()"><svg class="ico" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg> Couleurs</button>
       <button type="button" class="btn-icon" id="btn-access" onclick="toggleAccessMode()"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Lisibilité +</button>
       <button type="button" class="btn-icon" id="btn-dark" onclick="toggleDarkMode()"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Sombre</button>
     </div>
-    <div class="palette" id="palette-themes"></div>
+    <div class="palette" id="palette-themes" style="display:none; background:color-mix(in srgb, var(--carte-bg) 90%, transparent); padding:10px; border-radius:14px; border:1px solid var(--bordure);"></div>
 
     <div class="nav-tabs">
       <button type="button" class="nav-tab actif" id="tab-journal" onclick="changerOnglet('journal')"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Aujourd'hui</button>
@@ -92,11 +93,14 @@
 
     <!-- CALENDRIER PRINCIPAL (AVEC ÉMOJI MÉTÉO) -->
     <div class="carte" id="carte-calendrier-principal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px;">
-        <button type="button" class="btn-icon" onclick="changerMoisCal(-1)">◀</button>
-        <strong id="mois-cal-titre" style="color:var(--theme);"></strong>
-        <button type="button" class="btn-icon" onclick="allerAujourdhuiCal()">Aujourd'hui</button>
-        <button type="button" class="btn-icon" onclick="changerMoisCal(1)">▶</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:10px;">
+        <button type="button" class="btn-icon" onclick="changerMoisCal(-1)" title="Précédent">◀</button>
+        <strong id="mois-cal-titre" style="color:var(--theme); font-size:0.92rem;"></strong>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn-icon" onclick="allerAujourdhuiCal()" style="font-size:0.78rem; padding:5px 8px;">Auj.</button>
+          <button type="button" class="btn-icon" id="btn-toggle-cal" onclick="toggleCalendrierMode()" style="font-size:0.78rem; padding:5px 8px;">Mois ▾</button>
+        </div>
+        <button type="button" class="btn-icon" onclick="changerMoisCal(1)" title="Suivant">▶</button>
       </div>
       <div class="cal-grid" id="cal-main-noms"></div>
       <div class="cal-grid" id="cal-main-grille"></div>
@@ -295,6 +299,18 @@
       </div>
     </div>
 
+    <!-- RAPPEL DISCRET DE SAUVEGARDE (APPARAÎT SI +15 JOURS SANS EXPORT DEPUIS 30J) -->
+    <div id="bandeau-rappel-sauvegarde" class="carte" style="display:none; padding:12px 14px; border-style:dashed; text-align:center;">
+      <div style="font-size:0.83rem; color:var(--texte); margin-bottom:8px;">
+        💾 <b>Petit rappel doux :</b> Tu as déjà noté <span id="nb-jours-rappel"></span> journées. Pense à faire une copie de sauvegarde sur ton téléphone.
+      </div>
+      <div style="display:flex; gap:6px; justify-content:center;">
+        <button type="button" class="btn-sec" style="background:var(--theme); color:white; padding:6px 12px; font-size:0.8rem;" onclick="ouvrirPage('page-export')">Sauvegarder</button>
+        <button type="button" class="btn-icon" style="font-size:0.78rem;" onclick="reporterRappelSauvegarde()">Plus tard</button>
+      </div>
+    </div>
+
+
   </div>
 
   <!-- PAGE : RAPPEL DOUX (AGENDA) -->
@@ -459,7 +475,7 @@
   </div>
 
 
- <script src="app.js?v=21"></script>
+ <script src="app.js?v=22"></script>
 
 </body>
 </html>
