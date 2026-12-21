@@ -207,11 +207,15 @@
       ).join('');
     }
 
+    const ICO_LUNE = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+    const ICO_SOLEIL = `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+    const ICO_OEIL = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
     function toggleDarkMode() {
       darkMode = !darkMode;
       localStorage.setItem('meteo_int_dark', darkMode);
       document.body.classList.toggle('dark', darkMode);
-      document.getElementById('btn-dark').innerText = darkMode ? "☀️ Clair" : "🌙 Sombre";
+      document.getElementById('btn-dark').innerHTML = darkMode ? `${ICO_SOLEIL} Clair` : `${ICO_LUNE} Sombre`;
       if (darkMode && accessMode) toggleAccessMode();
       appliquerTheme(themeActuel);
     }
@@ -220,10 +224,11 @@
       accessMode = !accessMode;
       localStorage.setItem('meteo_int_access', accessMode);
       document.body.classList.toggle('access', accessMode);
-      document.getElementById('btn-access').innerText = accessMode ? "👁️ Standard" : "👁️ Lisibilité +";
+      document.getElementById('btn-access').innerHTML = accessMode ? `${ICO_OEIL} Standard` : `${ICO_OEIL} Lisibilité +`;
       if (accessMode && darkMode) toggleDarkMode();
       appliquerTheme(themeActuel);
     }
+
 
         function changerOnglet(onglet) {
       ['journal', 'calme', 'sommeil', 'bilan'].forEach(id => {
@@ -962,17 +967,17 @@
 
     function stopperLectureVocale() {
       window.speechSynthesis.cancel();
-      document.getElementById('btn-vocal').innerText = "🔊 Écouter";
+      document.getElementById('btn-vocal').innerHTML = `<svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Écouter`;
       document.getElementById('btn-vocal-stop').style.display = "none";
     }
 
-        function gererLectureVocale() {
+    function gererLectureVocale() {
       if (!('speechSynthesis' in window)) return alert("Lecture vocale non supportée.");
       const synth = window.speechSynthesis;
       const btn = document.getElementById('btn-vocal');
       const btnStop = document.getElementById('btn-vocal-stop');
-      if (synth.paused) { synth.resume(); btn.innerText = "⏸️ Pause"; return; }
-      if (synth.speaking) { synth.pause(); btn.innerText = "▶️ Reprendre"; return; }
+      if (synth.paused) { synth.resume(); btn.innerHTML = "⏸️ Pause"; return; }
+      if (synth.speaking) { synth.pause(); btn.innerHTML = "▶️ Reprendre"; return; }
 
       const d = getJourData(dateSelectionnee);
       const mObj = METEOS.find(m => m.id === d.meteo);
@@ -1011,7 +1016,7 @@
 
     function ouvrirPage(pageId) {
       document.getElementById('menu-profil-dropdown').style.display = 'none';
-      ['vue-principale', 'page-securite', 'page-export', 'page-apropos', 'page-aide'].forEach(id => {
+      ['vue-principale', 'page-rappel', 'page-securite', 'page-export', 'page-apropos', 'page-aide'].forEach(id => {
         document.getElementById(id).style.display = id === pageId ? 'block' : 'none';
       });
 	  if (pageId === 'page-securite') rafraichirStatutPin();
@@ -1019,8 +1024,49 @@
 
     function retourAccueil() { ouvrirPage('vue-principale'); }
 
-    function afficherTitre() {
-      document.getElementById('titre-app').innerText = prenom ? `${iconeTitre} L'espace de ${prenom} ✏️` : `${iconeTitre} Météo Intérieure ✏️`;
+        function afficherTitre() {
+      const crayon = `<svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
+      document.getElementById('titre-app').innerHTML = prenom
+        ? `${iconeTitre} L'espace de ${prenom.replace(/</g, '&lt;')} ${crayon}`
+        : `${iconeTitre} Ma météo ${crayon}`;
+    }
+
+    // =========================================================
+    // RAPPEL DOUX DANS L'AGENDA (.ICS)
+    // =========================================================
+    function telechargerRappelAgenda() {
+      const heureVal = document.getElementById('input-heure-rappel')?.value || "20:30";
+      const [hh, mm] = heureVal.split(':');
+      const now = new Date();
+      const dateStr = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
+      const dtStart = `${dateStr}T${hh}${mm}00`;
+
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Ma Meteo//Rappel Doux//FR",
+        "BEGIN:VEVENT",
+        `UID:ma-meteo-rappel-${Date.now()}@local`,
+        `DTSTAMP:${dateStr}T080000Z`,
+        `DTSTART:${dtStart}`,
+        "DURATION:PT5M",
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:🌿 Ma météo — Prendre 1 minute pour moi",
+        "DESCRIPTION:Un petit moment doux pour observer mon climat intérieur.",
+        "BEGIN:VALARM",
+        "TRIGGER:PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:🌿 Ma météo — Prendre 1 minute pour moi",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+      a.download = "rappel_ma_meteo.ics";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function ouvrirModalTitre() {
