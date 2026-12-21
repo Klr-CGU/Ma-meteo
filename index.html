@@ -7,7 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon2.png">
-  <link rel="stylesheet" href="style.css?v=6">  
+  <link rel="stylesheet" href="style.css?v=7">  
 </head>
 
 <body>
@@ -335,20 +335,26 @@
     <button type="button" class="btn-sec" style="width:100%; color:#c97b84;" onclick="confirmerActionExport('reset')">🗑️ Tout effacer (Remise à zéro)</button>
   </div>
 
-  <!-- PAGE : À PROPOS -->
+    <!-- PAGE : À PROPOS -->
   <div id="page-apropos" class="carte" style="display:none;">
     <button type="button" class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour</button>
-    <h2>ℹ️ À propos de Météo Intérieure</h2>
-        <div style="font-size:0.88rem; line-height:1.5;">
+    <h2>ℹ️ À propos de Ma météo</h2>
+
+    <div style="background:var(--theme-clair); border-left:3px solid var(--theme); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.86rem; line-height:1.5; font-style:italic;">
+      « Je m'appelle Claire, j'ai 42 ans, et un jour, j'en ai eu marre des applications payantes ou gratuites contre publicités intrusives. J'ai donc créé cette application qui se veut la plus éthique possible. Je garantis sur mon honneur n'avoir aucun contrat avec une quelconque entreprise, et que les informations rentrées ici n'auront strictement aucun autre but que de t'aider à suivre ton climat intérieur. »
+    </div>
+
+    <div style="font-size:0.88rem; line-height:1.5;">
       <p><b>🌿 Espace 100 % gratuit & sans publicité :</b> Conçu sans compte, sans abonnement et sans aucun traqueur publicitaire.</p>
       <p><b>🔒 Confidentialité absolue :</b> Tes ressentis, notes et exercices restent enregistrés <b>uniquement en local</b> sur ton appareil. Aucune donnée n'est envoyée sur un serveur.</p>
       <p><b>💻 Code source ouvert (Open Source) :</b> Le code complet de l'application est librement consultable. Concrètement, cela permet à n'importe qui de <b>vérifier qu'aucune donnée n'est collectée</b> en cachette, de s'assurer de la transparence de l'outil, ou encore de le copier pour l'adapter à ses propres besoins.</p>
       <p style="text-align:center; margin:12px 0;">
-        <a href="https://github.com/Klr-CGU/" target="_blank" rel="noopener" class="btn-sec" style="display:inline-block; text-decoration:none; background:var(--theme); color:white;">📂 Voir le code source sur GitHub</a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="btn-sec" style="display:inline-block; text-decoration:none; background:var(--theme); color:white;">📂 Voir le code source sur GitHub</a>
       </p>
       <p><b>🩺 Note de prudence :</b> Cet outil est un compagnon personnel de bien-être et d'auto-observation ; il ne remplace pas un suivi médical ou psychologique.</p>
     </div>
   </div>
+
 
   <!-- PAGE : NUMÉROS D'ÉCOUTE -->
   <div id="page-aide" class="carte" style="display:none;">
