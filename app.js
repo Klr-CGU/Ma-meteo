@@ -1379,6 +1379,16 @@
       }
     }, 1600);
 
+    // Affichage de l'écran de présentation à la toute première ouverture
+    function fermerBienvenue() {
+      localStorage.setItem('meteo_int_bienvenue_vu', 'true');
+      document.getElementById('ecran-bienvenue')?.classList.remove('ouvert');
+    }
+
+    if (!localStorage.getItem('meteo_int_bienvenue_vu')) {
+      document.getElementById('ecran-bienvenue')?.classList.add('ouvert');
+    }
+
 	
     activerProtectionMemoire();
 

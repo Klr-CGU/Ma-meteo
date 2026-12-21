@@ -7,7 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon2.png">
-  <link rel="stylesheet" href="style.css?v=8">  
+  <link rel="stylesheet" href="style.css?v=9">  
 </head>
 
 <body>
@@ -21,6 +21,18 @@
     </div>
   </div>
 
+  <!-- ÉCRAN DE PRÉSENTATION (PREMIÈRE VISITE UNIQUEMENT) -->
+  <div id="ecran-bienvenue" class="modal-overlay" style="z-index: 2500;">
+    <div class="modal-box" style="text-align:center; padding: 24px 18px;">
+      <img src="icon2.png" alt="Ma météo" style="width:68px; height:68px; border-radius:18px; margin-bottom:10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+      <h2 style="font-size:1.2rem; margin-bottom:8px;">Bienvenue dans Ma météo</h2>
+      <p style="font-size:0.88rem; color:var(--texte-sec); line-height:1.5; margin-bottom:16px;">
+        Un espace calme, gratuit et 100 % privé pour observer ton climat intérieur jour après jour, sans pression ni jugement.<br><br>
+        🔒 <b>Tes notes ne quittent jamais ton téléphone.</b>
+      </p>
+      <button type="button" class="btn-sec" style="width:100%; background:var(--theme); color:white; padding:12px;" onclick="fermerBienvenue()">🌿 Commencer</button>
+    </div>
+  </div>
 
     <div class="top-bar">
     <h1 id="titre-app" onclick="ouvrirModalTitre()" title="Personnaliser le titre">🌿 Ma météo <svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></h1>
@@ -370,7 +382,7 @@
       <p><b>🌱 Sobriété & Écologie numérique :</b> Ce fonctionnement 100 % local et l'absence de notifications push évitent des allers-retours constants vers des serveurs énergivores (data centers) et limitent l'impact carbone lié au stockage et au transfert permanent de données.</p>
       <p><b>💻 Code source ouvert (Open Source) :</b> Le code complet de l'application est librement consultable. Concrètement, cela permet à n'importe qui de <b>vérifier qu'aucune donnée n'est collectée</b> en cachette, de s'assurer de la transparence de l'outil, ou encore de le copier pour l'adapter à ses propres besoins.</p>
       <p style="text-align:center; margin:12px 0;">
-        <a href="https://github.com" target="_blank" rel="noopener" class="btn-sec" style="display:inline-block; text-decoration:none; background:var(--theme); color:white;">📂 Voir le code source sur GitHub</a>
+        <a href="https://Klr-CGU.github.com/Ma-Meteo" target="_blank" rel="noopener" class="btn-sec" style="display:inline-block; text-decoration:none; background:var(--theme); color:white;">📂 Voir le code source sur GitHub</a>
       </p>
       <p><b>🩺 Note de prudence :</b> Cet outil est un compagnon personnel de bien-être et d'auto-observation ; il ne remplace pas un suivi médical ou psychologique.</p>
     </div>
@@ -447,7 +459,7 @@
   </div>
 
 
- <script src="app.js?v=20"></script>
+ <script src="app.js?v=21"></script>
 
 </body>
 </html>

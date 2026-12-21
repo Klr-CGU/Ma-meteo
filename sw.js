@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ma-meteo-v7';
+const CACHE_NAME = 'ma-meteo-v8';
 const FICHIERS = [
   './',
   './index.html',
