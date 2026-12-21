@@ -7,7 +7,7 @@
   <title>Météo Intérieure</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon2.png">
-  <link rel="stylesheet" href="style.css?v=5">  
+  <link rel="stylesheet" href="style.css?v=6">  
 </head>
 
 <body>
@@ -98,6 +98,10 @@
 
         <div class="mood-grid" id="mood-grid"></div>
 		
+		        <!-- CAPSULE DES JOURS DE SOLEIL (AFFICHÉE SELON LA MÉTÉO) -->
+        <div id="zone-capsule-soleil" style="display:none; background:var(--theme-clair); border:1px solid var(--theme); border-radius:10px; padding:10px; margin-bottom:12px;"></div>
+
+
         <div style="font-size:0.82rem; font-weight:bold; margin: 10px 0 5px;">🎭 Nuances d'émotions (cumulables) :</div>
         <div class="tags" id="liste-emotions"></div>
         <div class="add-tag-row" style="margin-bottom:12px;">
@@ -168,7 +172,11 @@
           <div id="resp-timer" style="font-weight:bold; margin-top:14px; font-size:1.05rem; color:var(--theme);">05:00</div>
         </div>
         <button type="button" class="btn-sec" id="btn-resp" style="width:100%; background:var(--theme); color:white;" onclick="toggleRespiration()">▶️ Démarrer la séance (5 min)</button>
-      </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button type="button" class="btn-icon" id="btn-son-pluie" style="flex:1;" onclick="toggleAmbianceForêt('pluie')">🌧️ Pluie douce</button>
+          <button type="button" class="btn-icon" id="btn-son-vent" style="flex:1;" onclick="toggleAmbianceForêt('vent')">🍃 Vent dans les arbres</button>
+        </div>
+	  </div>
 
       <div class="carte">
         <h2>🧸 Ma boîte à douceur (Premiers secours)</h2>
@@ -195,6 +203,16 @@
         <div id="ancrage-liste" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
         <button type="button" class="btn-sec" style="width:100%;" onclick="reinitialiserAncrage()">🔄 Réinitialiser l'exercice</button>
       </div>
+
+      <div class="carte">
+        <h2>🌬️ Rituel de délestage (Écriture éphémère)</h2>
+        <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 8px 0;">
+          Dépose ici ce qui t'encombre ou t'agace sur le moment. Ce texte n'est <b>jamais enregistré</b> : une fois confié au vent, il disparaît pour t'aider à tourner la page.
+        </p>
+        <textarea id="input-delestage" rows="3" placeholder="Écris librement ce dont tu veux te libérer..."></textarea>
+        <button type="button" class="btn-sec" style="width:100%; margin-top:8px; background:var(--theme); color:white;" onclick="lancerDelestage()">🌬️ Laisser filer dans les nuages</button>
+      </div>
+
 
     </div>
 
@@ -227,7 +245,19 @@
 
        <!-- ONGLET 3 : HISTORIQUE -->
     <div id="pane-bilan" style="display:none;">
-	      <div class="carte">
+	   
+	   <div class="carte">
+        <h2>🫙 Bocal à bons moments</h2>
+        <p style="font-size:0.83rem; color:var(--texte-sec); margin:0 0 8px 0;">
+          Replonge dans un petit bonheur que tu avais noté les jours précédents :
+        </p>
+        <div id="bocal-souvenir-resultat" style="background:var(--theme-clair); padding:10px; border-radius:10px; font-size:0.85rem; line-height:1.45; margin-bottom:8px; text-align:center;">
+          Appuie ci-dessous pour piocher un bon souvenir
+        </div>
+        <button type="button" class="btn-sec" style="width:100%;" onclick="piocherBonSouvenir()">✨ Piocher un bon souvenir</button>
+      </div>
+	   
+	   <div class="carte">
         <h2>📊 Mes tendances douces (30 derniers jours)</h2>
         <div id="zone-tendances" style="font-size:0.85rem; color:var(--texte-sec);">
           Note quelques journées pour voir apparaître tes repères.
@@ -309,9 +339,13 @@
   <div id="page-apropos" class="carte" style="display:none;">
     <button type="button" class="btn-icon" onclick="retourAccueil()" style="margin-bottom:12px;">⬅️ Retour</button>
     <h2>ℹ️ À propos de Météo Intérieure</h2>
-    <div style="font-size:0.88rem; line-height:1.5;">
+        <div style="font-size:0.88rem; line-height:1.5;">
       <p><b>🌿 Espace 100 % gratuit & sans publicité :</b> Conçu sans compte, sans abonnement et sans aucun traqueur publicitaire.</p>
       <p><b>🔒 Confidentialité absolue :</b> Tes ressentis, notes et exercices restent enregistrés <b>uniquement en local</b> sur ton appareil. Aucune donnée n'est envoyée sur un serveur.</p>
+      <p><b>💻 Code source ouvert (Open Source) :</b> Le code complet de l'application est librement consultable. Concrètement, cela permet à n'importe qui de <b>vérifier qu'aucune donnée n'est collectée</b> en cachette, de s'assurer de la transparence de l'outil, ou encore de le copier pour l'adapter à ses propres besoins.</p>
+      <p style="text-align:center; margin:12px 0;">
+        <a href="https://github.com/Klr-CGU/" target="_blank" rel="noopener" class="btn-sec" style="display:inline-block; text-decoration:none; background:var(--theme); color:white;">📂 Voir le code source sur GitHub</a>
+      </p>
       <p><b>🩺 Note de prudence :</b> Cet outil est un compagnon personnel de bien-être et d'auto-observation ; il ne remplace pas un suivi médical ou psychologique.</p>
     </div>
   </div>
@@ -385,7 +419,7 @@
   </div>
 
 
- <script src="app.js?v=18"></script>
+ <script src="app.js?v=19"></script>
 
 </body>
 </html>

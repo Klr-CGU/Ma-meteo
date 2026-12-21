@@ -162,7 +162,9 @@
     let customEmotions = lireJSONLocal('meteo_int_emotions', DEFAULT_EMOTIONS);
     let customAppuis = lireJSONLocal('meteo_int_appuis', DEFAULT_APPUIS);
     let customDouceurs = lireJSONLocal('meteo_int_douceurs', DEFAULT_DOUCEURS);
-
+    let capsulesSoleil = lireJSONLocal('meteo_int_capsules', [
+      "Rappelle-toi que les nuages finissent toujours par passer. Tu as déjà surmonté des journées difficiles."
+    ]);
     let themeActuel = parseInt(localStorage.getItem('meteo_int_theme')) || 0;
     let darkMode = localStorage.getItem('meteo_int_dark') === 'true';
     let accessMode = localStorage.getItem('meteo_int_access') === 'true';
@@ -451,6 +453,77 @@
     }
 
     // =========================================================
+    // 3. AMBIANCE SONORE DE FORÊT (WEB AUDIO API - SANS FICHIER)
+    // =========================================================
+    let audioCtx = null;
+    let sourceAudio = null;
+    let ambianceActive = null;
+
+    function stopperAmbianceForêt() {
+      if (sourceAudio) {
+        try { sourceAudio.stop(); sourceAudio.disconnect(); } catch {}
+        sourceAudio = null;
+      }
+      ambianceActive = null;
+      document.getElementById('btn-son-pluie')?.classList.remove('son-actif');
+      document.getElementById('btn-son-vent')?.classList.remove('son-actif');
+    }
+
+    function toggleAmbianceForêt(type) {
+      if (ambianceActive === type) {
+        stopperAmbianceForêt();
+        return;
+      }
+      stopperAmbianceForêt();
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return alert("Audio non supporté par ce navigateur.");
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      // Génération d'un bruit doux en boucle (4 secondes)
+      const bufferSize = audioCtx.sampleRate * 4;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.8;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filtre = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      if (type === 'pluie') {
+        filtre.type = 'bandpass';
+        filtre.frequency.value = 950;
+        filtre.Q.value = 0.6;
+        gain.gain.value = 0.22;
+      } else {
+        filtre.type = 'lowpass';
+        filtre.frequency.value = 340;
+        gain.gain.value = 0.35;
+      }
+
+      noise.connect(filtre);
+      filtre.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+
+      sourceAudio = noise;
+      ambianceActive = type;
+      document.getElementById(type === 'pluie' ? 'btn-son-pluie' : 'btn-son-vent')?.classList.add('son-actif');
+    }
+
+
+
+    // =========================================================
     // BOÎTE À DOUCEUR
     // =========================================================
     function piocherDouceur() {
@@ -502,6 +575,65 @@
     function reinitialiserAncrage() {
       ancrageEtat = [false, false, false, false, false];
       dessinerAncrage();
+    }
+
+    // =========================================================
+    // 1. CAPSULE DES JOURS DE SOLEIL
+    // =========================================================
+    function dessinerCapsuleSoleil() {
+      const zone = document.getElementById('zone-capsule-soleil');
+      if (!zone) return;
+      const m = getJourData(dateSelectionnee).meteo;
+
+      if (m === 'rayonnante' || m === 'calme') {
+        zone.style.display = 'block';
+        zone.innerHTML = `
+          <div style="font-size:0.83rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">☀️ Capsule pour tes jours de pluie</div>
+          <p style="font-size:0.79rem; color:var(--texte-sec); margin:0 0 8px 0; line-height:1.4;">
+            Profite de cette belle énergie pour écrire un petit mot bienveillant à ton « toi du futur ». Il réapparaîtra automatiquement les jours plus gris.
+          </p>
+          <div class="add-tag-row" style="margin-bottom:0;">
+            <input type="text" id="input-capsule" placeholder="Ex : Sois patient avec toi-même, ça va aller..." onkeydown="if(event.key==='Enter'){event.preventDefault(); ajouterCapsuleSoleil();}">
+            <button type="button" onclick="ajouterCapsuleSoleil()">+</button>
+          </div>
+        `;
+      } else if (m === 'vulnerable' || m === 'pression' || m === 'fatiguee') {
+        if (!capsulesSoleil.length) { zone.style.display = 'none'; return; }
+        const msg = capsulesSoleil[Math.floor(Math.random() * capsulesSoleil.length)];
+        zone.style.display = 'block';
+        zone.innerHTML = `
+          <div style="font-size:0.82rem; font-weight:bold; color:var(--theme); margin-bottom:4px;">💌 Un mot écrit par toi un jour de soleil :</div>
+          <div style="font-size:0.86rem; font-style:italic; line-height:1.4; margin-bottom:6px;">« ${msg.replace(/</g, '&lt;')} »</div>
+          ${capsulesSoleil.length > 1 ? `<button type="button" class="btn-icon" style="font-size:0.75rem; padding:3px 8px;" onclick="dessinerCapsuleSoleil()">🔄 Lire un autre mot</button>` : ''}
+        `;
+      } else {
+        zone.style.display = 'none';
+      }
+    }
+
+    function ajouterCapsuleSoleil() {
+      const inp = document.getElementById('input-capsule');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (!capsulesSoleil.includes(val)) {
+        capsulesSoleil.push(val);
+        localStorage.setItem('meteo_int_capsules', JSON.stringify(capsulesSoleil));
+      }
+      inp.value = "";
+      alert("☀️ Message glissé dans ta capsule pour tes prochains jours de pluie !");
+    }
+
+    // =========================================================
+    // 2. RITUEL DE DÉLESTAGE (ÉCRITURE ÉPHÉMÈRE)
+    // =========================================================
+    function lancerDelestage() {
+      const zone = document.getElementById('input-delestage');
+      if (!zone || !zone.value.trim()) return;
+      zone.classList.add('envole');
+      setTimeout(() => {
+        zone.value = "";
+        zone.classList.remove('envole');
+      }, 1150);
     }
 
 
@@ -668,6 +800,46 @@
       }).join('');
     }
 
+    // =========================================================
+    // 4. BOCAL À BONS MOMENTS (SOUVENIR ALÉATOIRE)
+    // =========================================================
+    let dernierSouvenirIdx = -1;
+
+    function piocherBonSouvenir() {
+      const zone = document.getElementById('bocal-souvenir-resultat');
+      if (!zone) return;
+
+      const souvenirs = [];
+      Object.keys(db).forEach(iso => {
+        const liste = getNotesListe(db[iso], 'bien');
+        liste.forEach(texte => {
+          // On ignore les citations copiées pour privilégier tes vrais vécus
+          if (!texte.startsWith('« ')) {
+            souvenirs.push({ iso, texte });
+          }
+        });
+      });
+
+      if (!souvenirs.length) {
+        zone.innerHTML = "Note quelques petits moments positifs dans « Ce qui m'a fait du bien » pour remplir ton bocal ✨";
+        return;
+      }
+
+      let idx = Math.floor(Math.random() * souvenirs.length);
+      if (souvenirs.length > 1 && idx === dernierSouvenirIdx) {
+        idx = (idx + 1) % souvenirs.length;
+      }
+      dernierSouvenirIdx = idx;
+
+      const choisi = souvenirs[idx];
+      const dateFr = parseDateLocale(choisi.iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      zone.innerHTML = `
+        <div style="font-size:0.75rem; color:var(--texte-sec); margin-bottom:3px;">📅 Le ${dateFr}</div>
+        <div style="font-weight:bold; color:var(--texte);">« ${choisi.texte.replace(/</g, '&lt;')} »</div>
+      `;
+    }
+
+
        let citationActuelle = null;
 
     const MOOD_TO_CAT = {
@@ -741,7 +913,7 @@
     // RAFRAÎCHISSEMENT GLOBAL & LECTURE VOCALE
     // =========================================================
 	
-        function rafraichirTout() {
+    function rafraichirTout() {
       document.getElementById('date-select').value = dateSelectionnee;
       dessinerCalendrierPrincipal();
       const d = getJourData(dateSelectionnee);
@@ -784,6 +956,7 @@
       ).join('');
 
       dessinerAncrage();
+	  dessinerCapsuleSoleil();
     }
 
 
@@ -880,6 +1053,7 @@
         customEmotions,
         customAppuis,
         customDouceurs,
+		capsulesSoleil,
         prenom,
         iconeTitre
       }, null, 2);
@@ -992,6 +1166,7 @@
             if (Array.isArray(data.customEmotions)) { customEmotions = data.customEmotions; localStorage.setItem('meteo_int_emotions', JSON.stringify(customEmotions)); }
             if (Array.isArray(data.customAppuis)) { customAppuis = data.customAppuis; localStorage.setItem('meteo_int_appuis', JSON.stringify(customAppuis)); }
             if (Array.isArray(data.customDouceurs)) { customDouceurs = data.customDouceurs; localStorage.setItem('meteo_int_douceurs', JSON.stringify(customDouceurs)); }
+            if (Array.isArray(data.capsulesSoleil)) { capsulesSoleil = data.capsulesSoleil; localStorage.setItem('meteo_int_capsules', JSON.stringify(capsulesSoleil)); }
             if (data.prenom !== undefined) { prenom = data.prenom; localStorage.setItem('meteo_int_prenom', prenom); }
             if (data.iconeTitre) { iconeTitre = data.iconeTitre; localStorage.setItem('meteo_int_icone', iconeTitre); }
             afficherTitre();
